@@ -1,7 +1,10 @@
 import '@sterling-ui/core';
-import { lintScreen } from '@sterling-ui/catalog';
+import { lintScreen, SCREEN_EXAMPLES } from '@sterling-ui/catalog';
+
+type SurfaceEl = HTMLElement & { processMessages(m: unknown[]): void; messages: unknown[] };
 
 const params = new URLSearchParams(location.search);
+const example = params.get('example');
 const fixture = params.get('fixture') ?? 'hello';
 const host = document.getElementById('surface-host')!;
 const actionLog = document.getElementById('action-log')!;
@@ -20,16 +23,8 @@ function renderLint(messages: unknown[]): void {
   lint.dataset.count = String(warnings.length);
 }
 
-async function load(): Promise<void> {
-  const res = await fetch(`/fixtures/${encodeURIComponent(fixture)}.json`);
-  if (!res.ok) {
-    host.textContent = `Fixture "${fixture}" not found`;
-    return;
-  }
-  const messages = await res.json();
-  const surface = document.createElement('sterling-surface') as HTMLElement & {
-    processMessages(m: unknown[]): void;
-  };
+function createSurface(): SurfaceEl {
+  const surface = document.createElement('sterling-surface') as SurfaceEl;
   surface.addEventListener('sterling-action', (e) => {
     actionLog.textContent += JSON.stringify((e as CustomEvent).detail) + '\n';
   });
@@ -37,9 +32,37 @@ async function load(): Promise<void> {
     actionLog.textContent += JSON.stringify({ conflict: (e as CustomEvent).detail }) + '\n';
   });
   host.appendChild(surface);
-  surface.processMessages(messages);
-  renderLint(messages);
-  host.dataset.fixture = fixture;
+  return surface;
+}
+
+async function loadMessages(): Promise<{ name: string; messages: unknown[] } | undefined> {
+  if (example) {
+    const ex = SCREEN_EXAMPLES[example];
+    return ex ? { name: example, messages: ex.messages } : undefined;
+  }
+  const res = await fetch(`/fixtures/${encodeURIComponent(fixture)}.json`);
+  return res.ok ? { name: fixture, messages: await res.json() } : undefined;
+}
+
+async function load(): Promise<void> {
+  const loaded = await loadMessages();
+  if (!loaded) {
+    host.textContent = `"${example ?? fixture}" not found`;
+    return;
+  }
+  const surface = createSurface();
+  surface.processMessages(loaded.messages);
+  renderLint(loaded.messages);
+  host.dataset.fixture = loaded.name;
+
+  /** Test hook: replace the screen with messages from elsewhere (e.g. the MCP server). */
+  (window as unknown as { sterlingPlayground: unknown }).sterlingPlayground = {
+    show(messages: unknown[]) {
+      actionLog.textContent = '';
+      surface.messages = messages;
+      renderLint(messages);
+    },
+  };
 }
 
 void load();
