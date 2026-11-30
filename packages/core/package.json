@@ -29,7 +29,7 @@
   ],
   "dependencies": {
     "@a2ui/lit": "^0.16.0",
-    "@a2ui/markdown-it": "^0.2.3",
+    "@a2ui/markdown-it": "^0.2.4",
     "@a2ui/web_core": "^0.16.1",
     "@sterling-ui/catalog": "*",
     "lit": "^3.3.3",
