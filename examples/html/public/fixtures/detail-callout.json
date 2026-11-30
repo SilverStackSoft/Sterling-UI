@@ -1,0 +1,18 @@
+[
+  { "version": "1.0", "createSurface": { "surfaceId": "main", "catalogId": "https://silverstacksoft.github.io/Sterling-UI/catalogs/sterling/v1.json" } },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "main",
+      "components": [
+        { "id": "root", "component": "Column", "children": ["warn", "facts"] },
+        { "id": "warn", "component": "Callout", "tone": "warning", "title": "2 tasks are blocked", "body": "Design review and vendor sign-off are waiting on approvals.", "action": { "event": { "name": "review_blocked" } }, "actionLabel": "Review blocked tasks" },
+        { "id": "facts", "component": "Detail", "title": "Project Atlas", "items": [
+          { "label": "Owner", "value": "Jordan Lee" },
+          { "label": "Due", "value": "14 Feb 2027" },
+          { "label": "Status", "value": "At risk" }
+        ] }
+      ]
+    }
+  }
+]
