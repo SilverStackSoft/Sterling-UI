@@ -1,0 +1,16 @@
+[
+  { "version": "1.0", "createSurface": { "surfaceId": "main", "catalogId": "https://silverstacksoft.github.io/Sterling-UI/catalogs/sterling/v1.json" } },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "main",
+      "components": [
+        { "id": "root", "component": "ActionBar", "align": "end", "actions": [
+          { "label": "Cancel project", "action": { "event": { "name": "cancel_project" } }, "variant": "danger" },
+          { "label": "Message team", "action": { "event": { "name": "message_team" } } },
+          { "label": "Approve plan", "action": { "event": { "name": "approve_plan" } }, "variant": "primary" }
+        ] }
+      ]
+    }
+  }
+]
