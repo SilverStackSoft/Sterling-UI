@@ -16,7 +16,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
-    "typescript": "5.9.3"
+    "typescript": "7.0.2"
   },
   "description": "Agent-first UI: screens built by AI, not grids. A2UI components + MCP.",
   "license": "MIT",
