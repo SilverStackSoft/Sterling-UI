@@ -1,0 +1,46 @@
+[
+  { "version": "1.0", "createSurface": { "surfaceId": "main", "catalogId": "https://silverstacksoft.github.io/Sterling-UI/catalogs/sterling/v1.json" } },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "main",
+      "path": "/",
+      "value": {
+        "budget": { "spent": "R 1.2m", "of": "of R 1.8m budget" },
+        "tasks": [
+          { "name": "Design review", "status": "Blocked · waiting on approval" },
+          { "name": "Vendor sign-off", "status": "Blocked · contract with legal" },
+          { "name": "Kick-off deck", "status": "In progress · due Fri" },
+          { "name": "Site survey", "status": "Done" }
+        ]
+      }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "main",
+      "components": [
+        { "id": "root", "component": "Section", "title": "Project Atlas", "description": "Everything you need to unblock this week, on one screen.", "child": "body" },
+        { "id": "body", "component": "Column", "children": ["stats", "blocked", "split"] },
+        { "id": "stats", "component": "Row", "children": ["stat_budget", "stat_tasks", "stat_days"] },
+        { "id": "stat_budget", "component": "Stat", "label": "Budget spent", "value": { "@path": "/budget/spent" }, "caption": { "@path": "/budget/of" } },
+        { "id": "stat_tasks", "component": "Stat", "label": "Tasks done", "value": "42 / 60", "delta": "+6 this week", "trend": "up" },
+        { "id": "stat_days", "component": "Stat", "label": "Days left", "value": "12", "delta": "3 behind plan", "trend": "down" },
+        { "id": "blocked", "component": "Callout", "tone": "warning", "title": "2 tasks are blocked", "body": "Design review and vendor sign-off are waiting on approvals.", "action": { "event": { "name": "review_blocked" } }, "actionLabel": "Review blocked tasks" },
+        { "id": "split", "component": "Split", "primary": "task_list", "secondary": "facts", "ratio": "2:1" },
+        { "id": "task_list", "component": "List", "children": { "componentId": "task_row", "path": "/tasks" } },
+        { "id": "task_row", "component": "Card", "child": "task_text" },
+        { "id": "task_text", "component": "Column", "children": ["task_name", "task_status"] },
+        { "id": "task_name", "component": "Text", "text": { "@path": "name" } },
+        { "id": "task_status", "component": "Text", "text": { "@path": "status" }, "variant": "caption" },
+        { "id": "facts", "component": "Detail", "title": "Project facts", "items": [
+          { "label": "Owner", "value": "Jordan Lee" },
+          { "label": "Due", "value": "14 Feb 2027" },
+          { "label": "Status", "value": "At risk" },
+          { "label": "Team", "value": "6 people" }
+        ] }
+      ]
+    }
+  }
+]

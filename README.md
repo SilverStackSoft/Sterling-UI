@@ -10,6 +10,19 @@ keeps working with the screen as the user clicks and edits.
 > Status: early design. Nothing is published yet. See the
 > [design spec](docs/superpowers/specs/2026-11-30-sterling-ui-design.md).
 
+## Try it
+
+```bash
+npm install
+npm run dev
+# open http://localhost:5173/?fixture=project-overview
+```
+
+Every fixture in `examples/html/public/fixtures` is a list of A2UI messages, the kind
+an agent would send. The playground shows the actions the screen sends back and the
+design-lint warnings. Run the tests with `npm run test:unit` and `npm run test:browser`
+(Playwright drives a real Chromium).
+
 ## How it works
 
 ```
