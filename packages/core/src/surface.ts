@@ -56,8 +56,12 @@ export class SterlingSurface extends LitElement {
       this.pending.push(...messages);
       return;
     }
-    const safe = messages.map((m) => this.replaceUnknownComponents(m));
-    this.processor.processMessages(safe as never);
+    const safe = messages.map((m) => this.replaceInvalidComponents(m));
+    try {
+      this.processor.processMessages(safe as never);
+    } catch (err) {
+      this.emitError({ surfaceId: this.surfaceId ?? '', message: String((err as Error)?.message ?? err) });
+    }
   }
 
   connectedCallback(): void {
@@ -85,21 +89,38 @@ export class SterlingSurface extends LitElement {
     return processor;
   }
 
+  private emitError(detail: SterlingErrorDetail): void {
+    queueMicrotask(() =>
+      this.dispatchEvent(new CustomEvent('sterling-error', { detail, bubbles: true, composed: true })),
+    );
+  }
+
+  /** Why a component cannot render, or undefined if it is valid for the catalog. */
+  private problemWith(c: Message): string | undefined {
+    const entry = (this.catalog.components as Map<string, { schema?: { safeParse(v: unknown): any } }>).get(
+      c.component,
+    );
+    if (!entry) return `Unknown component type "${c.component}" (id "${c.id}").`;
+    const { id: _id, component: _type, ...props } = c;
+    const result = entry.schema?.safeParse(props);
+    if (result && !result.success) {
+      const issues = result.error.issues
+        .map((i: { path: unknown[]; message: string }) => `${i.path.join('.') || '(props)'}: ${i.message}`)
+        .join('; ');
+      return `Invalid props for ${c.component} (id "${c.id}"): ${issues}`;
+    }
+    return undefined;
+  }
+
   /** Swap components the catalog cannot render for a visible error node. */
-  private replaceUnknownComponents(message: Message): Message {
+  private replaceInvalidComponents(message: Message): Message {
     const body = message.updateComponents ?? message.createSurface;
     if (!body?.components) return message;
-    const known = this.catalog.components as Map<string, unknown>;
     const components = body.components.map((c: Message) => {
-      if (known.has(c.component)) return c;
-      const detail: SterlingErrorDetail = {
-        surfaceId: body.surfaceId,
-        componentId: c.id,
-        message: `Unknown component type "${c.component}" (id "${c.id}").`,
-      };
-      queueMicrotask(() =>
-        this.dispatchEvent(new CustomEvent('sterling-error', { detail, bubbles: true, composed: true })),
-      );
+      const problem = this.problemWith(c);
+      if (!problem) return c;
+      const detail: SterlingErrorDetail = { surfaceId: body.surfaceId, componentId: c.id, message: problem };
+      this.emitError(detail);
       return { id: c.id, component: 'SterlingError', message: detail.message, sourceType: String(c.component) };
     });
     const key = message.updateComponents ? 'updateComponents' : 'createSurface';

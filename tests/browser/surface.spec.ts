@@ -34,3 +34,13 @@ test('queues messages before connect', async ({ page }) => {
   });
   await expect(page.locator('#late').getByText('Hello Sterling')).toBeVisible();
 });
+
+test('invalid props on one node render an error box, siblings still render', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await openFixture(page, 'invalid-prop');
+  await expect(page.locator('sterling-surface [part="sterling-error"]')).toContainText('bad');
+  await expect(page.locator('sterling-surface').getByText('Good sibling')).toBeVisible();
+  expect(errors).toEqual([]);
+  await shot(page, 'surface-invalid-prop');
+});
