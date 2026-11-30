@@ -2,7 +2,10 @@
   "name": "sterling-ui",
   "private": true,
   "type": "module",
-  "workspaces": ["packages/*", "examples/*"],
+  "workspaces": [
+    "packages/*",
+    "examples/*"
+  ],
   "scripts": {
     "dev": "npm run dev -w examples/html",
     "build": "npm run build --workspaces --if-present",
@@ -12,5 +15,27 @@
   "devDependencies": {
     "@playwright/test": "1.65.1",
     "typescript": "5.9.3"
+  },
+  "description": "Agent-first UI: screens built by AI, not grids. A2UI components + MCP.",
+  "license": "MIT",
+  "homepage": "https://github.com/SilverStackSoft/Sterling-UI#readme",
+  "bugs": {
+    "url": "https://github.com/SilverStackSoft/Sterling-UI/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SilverStackSoft/Sterling-UI.git"
+  },
+  "keywords": [
+    "a2ui",
+    "mcp",
+    "agent",
+    "generative-ui",
+    "web-components",
+    "lit",
+    "ai"
+  ],
+  "engines": {
+    "node": ">=22"
   }
 }

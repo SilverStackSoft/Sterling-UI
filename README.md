@@ -1,5 +1,9 @@
 # Sterling UI
 
+[![CI](https://github.com/SilverStackSoft/Sterling-UI/actions/workflows/ci.yml/badge.svg)](https://github.com/SilverStackSoft/Sterling-UI/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+
 **Agent-first UI. Screens built by AI, not grids.**
 
 Most business apps are grids, so a single task ends up spread over three screens.
@@ -7,8 +11,9 @@ Sterling UI lets an AI agent build **one screen per task**, live, from the data 
 already has. It shows a summary, a chart, the detail and the actions together, and it
 keeps working with the screen as the user clicks and edits.
 
-> Status: early design. Nothing is published yet. See the
-> [design spec](docs/superpowers/specs/2026-11-30-sterling-ui-design.md).
+> **Status: early (pre-1.0).** The foundation is in place: the renderer, the first
+> components, design lint and the playground. The MCP server, React/Angular wrappers,
+> MCP Apps and WebMCP are next (see the [roadmap](#roadmap)). Nothing is on npm yet.
 
 ## Try it
 
@@ -66,6 +71,24 @@ design-lint warnings. Run the tests with `npm run test:unit` and `npm run test:b
 - No business logic. Sterling is generic and you bring your own data MCPs.
 - Works with any framework and any agent that speaks MCP.
 
+## Roadmap
+
+- [x] Foundation: `<sterling-surface>`, tokens, Stat / Detail / Callout / Split / Section, design lint
+- [ ] Chart, Timeline, Table, InlineEdit, ActionBar, plus handling for agent and user editing the same thing
+- [ ] Sterling MCP server (catalog, design guidance, validation)
+- [ ] React and Angular wrappers, example agent backend
+- [ ] MCP Apps bundle
+- [ ] WebMCP adapter
+- [ ] Docs site with a live demo
+
+The design is in [`docs/superpowers/specs`](docs/superpowers/specs/2026-11-30-sterling-ui-design.md).
+
+## Contributing
+
+Ideas, issues and PRs are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and
+please follow the [Code of Conduct](CODE_OF_CONDUCT.md). Report security issues
+privately, as described in [SECURITY.md](SECURITY.md).
+
 ## License
 
-MIT
+[MIT](LICENSE)

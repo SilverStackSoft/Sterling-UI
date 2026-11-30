@@ -1,0 +1,13 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      a2ui:
+        patterns: ['@a2ui/*']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

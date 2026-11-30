@@ -1,10 +1,32 @@
 {
   "name": "@sterling-ui/core",
   "version": "0.0.0",
+  "description": "Sterling UI web components and the <sterling-surface> renderer.",
   "type": "module",
   "license": "MIT",
+  "homepage": "https://github.com/SilverStackSoft/Sterling-UI#readme",
+  "bugs": {
+    "url": "https://github.com/SilverStackSoft/Sterling-UI/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SilverStackSoft/Sterling-UI.git",
+    "directory": "packages/core"
+  },
+  "keywords": [
+    "a2ui",
+    "mcp",
+    "agent",
+    "generative-ui",
+    "web-components",
+    "lit",
+    "ai"
+  ],
   "main": "src/index.ts",
   "types": "src/index.ts",
+  "files": [
+    "src"
+  ],
   "dependencies": {
     "@a2ui/lit": "^0.16.0",
     "@a2ui/markdown-it": "^0.2.3",

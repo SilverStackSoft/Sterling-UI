@@ -1,0 +1,26 @@
+name: Bug report
+description: Something renders or behaves wrongly
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: messages
+    attributes:
+      label: A2UI messages
+      description: The smallest list of messages (JSON) that reproduces it.
+      render: json
+  - type: input
+    id: env
+    attributes:
+      label: Browser and host
+      placeholder: e.g. Chrome 159, React host, MCP Apps in Claude Desktop
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot
