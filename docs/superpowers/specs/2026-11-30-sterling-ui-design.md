@@ -151,6 +151,16 @@ Design tokens as CSS custom properties; light + dark; host-overridable; `::part`
   adapter** of recorded A2UI messages for deterministic demos and e2e tests.
 - Small eval script: fixed prompts → validator + design-lint scores. Not a CI gate in v1.
 
+### Testing: every change is proven in a real browser (user decision)
+
+- Each implementation task ships with a browser test case that renders the change in a
+  real browser (Playwright, Chromium) and asserts on what the user would see and do —
+  not only unit tests.
+- While implementing, the builder also opens the change in a browser and screenshots it
+  (Orca browser / Playwright screenshot) before calling the task done.
+- WebMCP tests run in Chromium with the WebMCP flag/origin trial enabled; MCP Apps tests
+  run the bundle in a sandboxed iframe harness that mimics the host bridge.
+
 ### GitHub landing (user request)
 
 - `README.md` is the landing page: the pitch (screens built by agents, not grids), how it
