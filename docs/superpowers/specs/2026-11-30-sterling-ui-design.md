@@ -1,6 +1,6 @@
 # Sterling UI — Design
 
-Date: 2026-11-30 · Status: draft for approval
+Date: 2026-11-30 · Status: draft for approval (rev 2, rebased on A2UI after industry research)
 
 ## Intent and why
 
@@ -8,179 +8,162 @@ Enterprise web apps default to a grid-first design language: every screen is a d
 grid, so a task that belongs on one screen gets split across three. Switching component
 libraries (Kendo etc.) doesn't fix that — the design language is the problem.
 
-At the same time, apps are moving to AI-first interfaces. Sterling UI is an open-source
-side project that bets on that pattern: an **agent-first UI library plus an MCP server**
-that work hand in hand. An AI agent, connected to any other MCP servers for its data,
-composes task-focused screens live from Sterling components, and keeps working with the
-screen as the user interacts with it.
+Apps are moving to AI-first interfaces. Sterling UI is an open-source side project that
+bets on that pattern: an **agent-first UI library plus an MCP server** that work hand in
+hand. An AI agent, connected to any other MCP servers for its data, composes
+task-focused screens live from Sterling components, and keeps working with the screen
+as the user interacts with it.
+
+## Industry context (researched 2026-11-30)
+
+- **A2UI 1.0** (Google, released 2026-11-11, Apache-2.0): agents describe UI as JSON
+  against a JSON-Schema component catalog; renderers for React, Angular, Lit, Flutter,
+  SwiftUI; two-way function calls; web renderers run inside MCP Apps. Leading declarative
+  format; adopters include Atlassian, Bloomberg, Gemini.
+- **MCP Apps** (`io.modelcontextprotocol/ui`, stable 2026-01-26): `ui://` HTML resources
+  in a sandboxed iframe; UI→agent via `tools/call`, `ui/message`,
+  `ui/update-model-context`. Hosts: Claude, ChatGPT, VS Code Copilot (flag), M365
+  Copilot, Cursor, Goose, Postman.
+- **WebMCP** (W3C CG draft): Chrome origin trial M149–M156, ship target M157. API is
+  `document.modelContext.registerTool(...)` (`navigator.modelContext` deprecated).
+- **AG-UI** is a transport that carries A2UI/MCP-UI payloads (CopilotKit, LangGraph, etc.).
+- **Gaps nobody fills well:** a rich enterprise component catalog, design-language
+  guidance served to the agent, validation/auto-repair as a tool, agent-vs-user edit
+  conflict handling, WebMCP as a channel. **These are Sterling's product.**
 
 ## Goals
 
-- Agent builds a whole screen live from a user request plus data it got from other MCPs.
-- Two-way: user actions on the screen (click a row, edit a value, press an action) flow
-  back to the agent, which can update the screen or call other MCPs.
-- Works in any host: React, Angular, plain HTML.
-- Works with any agent/system that speaks MCP.
+- Agent builds a whole screen live from a user request plus data from other MCPs.
+- Two-way: user actions flow back to the agent, which updates the screen or calls other MCPs.
+- Works in any host: React, Angular, plain HTML — and in MCP Apps clients and WebMCP
+  browser agents.
+- Interoperates with the A2UI ecosystem rather than competing with it.
 - A design language that pushes toward one task-focused screen (summaries, charts,
   detail side-by-side, inline actions) instead of grid-per-entity.
 
 ## Non-goals
 
-- No business/domain logic of any kind (no NexBase, energy, trading concepts). Generic only.
-- Sterling does not run an LLM or an agent loop; the host app owns the agent.
-- Sterling does not fetch data or hold credentials; data arrives inside the spec.
-- Not a replacement for hand-coded app screens / a general Kendo competitor.
+- No business/domain logic (no NexBase, energy, trading concepts). Generic only.
+- No new wire format — A2UI is the format.
+- Sterling does not run an LLM or agent loop; the host owns the agent.
+- Sterling does not fetch data or hold credentials.
+- Not a general Kendo replacement for hand-coded screens.
 - No auth, persistence, or multi-user sync in v1.
 
 ## Anti-goals (failure even if it "works")
 
 - Agents produce grid-only screens with Sterling — the old design language, re-skinned.
-- Framework lock-in (React-only or Angular-only).
-- A spec so loose that agents routinely produce broken or ugly screens.
+- Framework lock-in.
+- A catalog so loose that agents routinely produce broken or ugly screens.
+- Drifting into a fork of A2UI that A2UI tooling can't read.
 
 ## Constraints
 
-- Open source (MIT — my call), public npm packages.
-- TypeScript throughout.
-- Empty repo today; nothing to build on.
+- Open source, MIT for Sterling's own code (my call; A2UI itself is Apache-2.0, compatible).
+- TypeScript throughout. Empty repo today.
 
 ## Approaches considered
 
-1. **Web components core + JSON screen spec + MCP server** — *picked.* Framework-neutral
-   by construction; one library; spec designed so it can be translated to MCP Apps /
-   A2UI later.
-2. React-first generative UI (Vercel AI SDK style) — fastest start, but excludes Angular,
-   which violates the core goal.
-3. Build only a component catalog on an emerging standard (MCP Apps / A2UI) — less
-   original, and depends on specs still in flux. Rejected as the *core*, but MCP Apps and
-   WebMCP are supported as delivery channels in v1 (see below); A2UI export stays later.
+1. **Own JSON spec + Lit renderer + MCP** — original rev 1 plan. Rejected after research:
+   duplicates A2UI, loses its hosts and tooling.
+2. React-first generative UI (Vercel style) — rejected: excludes Angular.
+3. **Build on A2UI: Sterling = enterprise catalog + renderer + design-language MCP +
+   conflict layer + three delivery channels** — *picked by the user.*
 
 ## Design
 
-### Packages (monorepo, pnpm workspaces — my call)
+### Packages (pnpm monorepo — my call)
 
-- `@sterling-ui/spec` — the screen spec: TypeScript types + JSON Schema (generated from
-  one source, e.g. zod), validator, JSON-Patch helpers. No DOM.
-- `@sterling-ui/core` — Lit web components and the `<sterling-surface>` renderer.
-- `@sterling-ui/react`, `@sterling-ui/angular` — thin wrappers around `<sterling-surface>`
-  (props in, events out). No re-implementation of components.
-- `@sterling-ui/mcp` — the Sterling MCP server (official TS MCP SDK, stdio + streamable HTTP).
-- `examples/` — React host, Angular host, plain-HTML host, plus a demo "data" MCP with a
-  generic fake dataset (e.g. projects/tasks/budgets) to prove the multi-MCP story.
+- `@sterling-ui/catalog` — the Sterling A2UI component catalog (JSON Schema) and TS types;
+  Sterling's design-lint rules. No DOM.
+- `@sterling-ui/core` — Lit web components implementing the catalog, and the
+  `<sterling-surface>` element that consumes A2UI messages. Extends A2UI's Lit renderer if
+  it supports custom catalogs cleanly; otherwise its own renderer conforming to A2UI 1.0.
+- `@sterling-ui/react`, `@sterling-ui/angular` — thin wrappers around `<sterling-surface>`.
+- `@sterling-ui/mcp` — the Sterling MCP server (official TS MCP SDK; stdio + streamable HTTP).
+- `@sterling-ui/mcp-apps` — the bundled `ui://sterling/surface` MCP App.
+- `@sterling-ui/webmcp` — WebMCP adapter for the surface.
+- `examples/` — React, Angular, plain-HTML hosts; a demo "data" MCP with a generic fake
+  dataset (e.g. projects/tasks/budgets); a shared example backend (below).
 
-### The screen spec
+### Component catalog (v1)
 
-A versioned JSON tree. Each node: `{ id, type, props, children?, actions? }`.
-Data is inlined in `props` (the agent already has it from other MCPs).
+- **Layout:** `stack`, `split` (master/detail side-by-side), `layout-grid` (page layout,
+  not a data grid), `tabs`, `section`/`panel`.
+- **Content:** `stat`/`metric`, `card`, `list`, `detail` (key-value), `chart` (line, bar,
+  area, donut), `timeline`, `callout`/`alert`, `table` (one component among many, not the
+  default), form fields + `inline-edit`, `button`/`action-bar`, `text`/`markdown`.
+- Where A2UI's basic catalog already has an equivalent (text, button, card, etc.), reuse
+  its name and shape so plain A2UI agents and Sterling agents interoperate.
 
-- **Layout primitives:** `stack`, `split` (side-by-side master/detail), `layout-grid`
-  (page layout, not a data grid), `tabs`, `section`/`panel`.
-- **Content components (v1):** `stat`/`metric`, `card`, `list`, `detail` (key-value),
-  `chart` (line, bar, area, donut), `timeline`, `callout`/`alert`, `table` (one component
-  among many, not the default), form fields + `inline-edit`, `button`/`action-bar`, `text`/`markdown`.
-- **Actions:** a node declares named actions (`{ name, label, payload? }`); triggering one
-  emits an event carrying `{ screenId, nodeId, action, payload, formValues? }`.
-- **Updates:** the agent sends either a full spec or a JSON Patch against the current one,
-  so screens change in place rather than re-rendering from scratch.
-- Every spec carries `specVersion`; validator rejects unknown types with a useful error
-  message aimed at the agent, so it can self-correct.
+### Two-way loop and state
 
-### The two-way loop
+1. User asks the agent something. 2. Agent calls data MCPs, then Sterling MCP to
+validate/repair its A2UI messages. 3. Messages reach `<sterling-surface>` via the channel
+in use. 4. User acts → A2UI action/function call goes back to the agent. 5. Agent sends
+A2UI update messages. Loop.
 
-1. User asks the host app's agent something.
-2. Agent calls data MCPs, then Sterling MCP (`render_screen` / `update_screen`).
-3. Sterling MCP validates and returns the spec (and, later, an MCP Apps UI resource).
-4. Host passes the spec to `<sterling-surface>`.
-5. User interacts → surface emits a `sterling-action` DOM event (wrappers expose it as
-   `onAction` / `(action)`).
-6. Host forwards the event to the agent as a message; `@sterling-ui/core` ships a helper
-   that serializes the event + relevant screen state into agent-readable text/JSON.
-7. Agent responds with a patch or new screen, or calls other MCPs. Loop.
+**Conflict layer (Sterling extension, my call):** the surface is the source of truth and
+keeps a `revision` that bumps on every applied change (agent update or user edit). Actions
+sent to the agent carry `revision` and user-edited values. Agent updates carry
+`baseRevision`; if they touch a node the user edited since, the surface rejects them and
+emits a conflict event with current state for the agent to retry. Carried in A2UI's
+extension/metadata fields so non-Sterling A2UI tooling ignores it safely.
 
-The host owns the agent loop; Sterling owns rendering, the spec, and the MCP.
+### Three delivery channels (all v1 — user decision)
 
-### Three ways a screen reaches the user (all in v1 — user decision)
+1. **Embedded** — your app embeds `<sterling-surface>` and runs its own agent loop.
+   Optionally fed over AG-UI.
+2. **MCP Apps** — Sterling MCP tools link to `ui://sterling/surface` (`_meta.ui.resourceUri`).
+   The bundled surface receives A2UI messages from `tool-input`/`tool-result`, and sends
+   user actions back via `tools/call` / `ui/message`, and keeps the agent informed via
+   `ui/update-model-context`. Host theme CSS variables map onto Sterling tokens.
+3. **WebMCP** — opt-in per surface (`webmcp` attribute). Registers page tools via
+   `document.modelContext.registerTool`: `sterling_get_screen` (current screen + revision +
+   user-edited values), `sterling_update_screen` (A2UI updates with `baseRevision`),
+   `sterling_trigger_action`, `sterling_get_design_guidance`. Feature-detected; no-op
+   when unsupported. Treated as experimental until Chrome M157.
 
-One spec, one `<sterling-surface>`, three delivery channels:
+### Sterling MCP server
 
-1. **Embedded** — an app you build embeds `<sterling-surface>` (React/Angular/HTML) and
-   runs its own agent loop (the loop above).
-2. **MCP Apps** — for off-the-shelf MCP clients (Claude Desktop, ChatGPT, IDE agents).
-   `render_screen`/`update_screen` also return a `ui://sterling/surface` UI resource: a
-   bundled, self-contained surface that renders the spec inside the client's sandboxed
-   iframe. User actions go back to the agent through the MCP Apps host bridge (as a
-   message/tool call), using the same action event shape.
-3. **WebMCP** — for agents that live in the browser. The surface registers page-level
-   tools (via `navigator.modelContext`) so a browser agent can work the screen directly,
-   with no backend: `sterling_get_screen` (spec + revision + user-edited values),
-   `sterling_update_screen` (patch with `baseRevision`), `sterling_trigger_action`,
-   `sterling_list_components`/`sterling_get_design_guidance` (same content as the MCP server).
-   Opt-in per surface (`webmcp` attribute) so hosts control exposure.
-
-The MCP Apps and WebMCP adapters live in their own packages (`@sterling-ui/mcp-apps`,
-`@sterling-ui/webmcp`) because both specs are still moving; the core and spec must not
-depend on them. Same conflict rules (below) apply on every channel.
-
-### Screen state (my call)
-
-- The Sterling MCP server is **stateless** — no screen store, not even in memory.
-  `validate_screen`/`render_screen` validate a full spec; `update_screen` validates the
-  patch shape and the node types it introduces.
-- The **surface in the host is the source of truth** for the current screen. It holds the
-  spec plus a `revision` number that bumps on every applied change (agent patch or user edit).
-- Every `sterling-action` event carries `revision` and the current values of any edited
-  nodes, so the agent always knows what the user sees.
-- Agent patches carry `baseRevision`. If the surface's revision is newer and the patch
-  touches a node the user has edited since, the surface rejects the patch and emits a
-  `sterling-conflict` event with current state; the host forwards it to the agent to retry.
-  Non-overlapping patches apply.
-
-### Design language enforcement (my call)
-
-- `validate_screen` returns **errors** (structure, must fix) and **design warnings**
-  (non-blocking lint, phrased for the agent): e.g. screen is only a `table`, no summary/
-  `stat` at the top, more than one `table` on a screen, actions only reachable via navigation.
-- A small eval harness (fixed prompts → validator + design lint scores, run against
-  recorded or live model output) is in scope for v1 as a script, not a CI gate.
-
-### Example agent (my call)
-
-- Examples share one small Node backend that runs the agent loop with a pluggable model
-  adapter; default adapter is Claude via the Anthropic SDK (key in server env, never in
-  the browser). A second **replay adapter** plays recorded specs/patches so the demo and
-  end-to-end tests run deterministically without a model or key.
-
-### Sterling MCP server — tools and resources
-
-- `list_components` — catalog with one-line purpose and *when to use / when not to*.
+- `list_components` — catalog with purpose and *when to use / when not to*.
 - `get_component_schema(type)` — props schema + example.
-- `get_design_guidance` (also exposed as an MCP prompt/resource) — the design language:
-  compose one task-focused screen; lead with what the user must decide; use `table` only
-  when comparing many rows; prefer summary + detail + inline actions over navigation.
-  **This guidance is the core product, not documentation.**
-- `validate_screen(spec)` — returns errors phrased for the agent to fix.
-- `render_screen(spec)` / `update_screen(screenId, patch)` — validate and return the
-  spec/patch for the host to render.
-- `get_screen_examples(intent)` — a few good example specs (overview, review-and-approve,
-  compare, edit-in-place) for few-shot grounding.
+- `get_design_guidance` (also an MCP prompt/resource) — the design language: one
+  task-focused screen; lead with what the user must decide; `table` only when comparing
+  many rows; summary + detail + inline actions over navigation. **Core product.**
+- `validate_screen(messages)` — A2UI schema errors (must fix) + Sterling design warnings
+  (non-blocking lint, phrased for the agent: table-only screen, no summary, multiple tables,
+  actions only via navigation), with suggested repairs.
+- `render_screen` / `update_screen` — validate and return A2UI messages, linked to the MCP
+  App resource for MCP Apps hosts.
+- `get_screen_examples(intent)` — example screens (overview, review-and-approve, compare,
+  edit-in-place) for few-shot grounding.
+- Stateless: no screen store.
 
 ### Look and theming
 
-- Design tokens as CSS custom properties; light + dark themes; host can override tokens.
-- Components are styled inside shadow DOM but themeable via tokens and `::part`.
+Design tokens as CSS custom properties; light + dark; host-overridable; `::part` hooks.
+
+### Example backend and evals (my call)
+
+- Shared Node backend runs the example agent loop with a pluggable model adapter; default
+  Claude via the Anthropic SDK (key in server env, never in the browser), plus a **replay
+  adapter** of recorded A2UI messages for deterministic demos and e2e tests.
+- Small eval script: fixed prompts → validator + design-lint scores. Not a CI gate in v1.
 
 ### Definition of done for v1
 
-The same agent conversation, against the demo data MCP, produces one task-focused screen
-(summary + chart + detail + inline action) that renders identically in the React, Angular
-and plain-HTML hosts, and a user action round-trips to the agent and updates the screen
-via a patch. In addition: the same screen renders in an MCP Apps-capable client from the
-Sterling MCP alone, and a browser agent can read and patch an embedded screen via WebMCP.
+Against the demo data MCP, one conversation produces one task-focused screen (summary +
+chart + detail + inline action) that renders the same in the React, Angular and HTML hosts;
+a user action round-trips to the agent and updates the screen. The same screen renders in
+an MCP Apps client (e.g. Claude Desktop) from the Sterling MCP alone, and a browser agent
+can read and update an embedded screen via WebMCP. A stock A2UI renderer shows the
+basic-catalog parts of a Sterling screen without errors.
 
 ## Left to the builder
 
-- Chart rendering library (lightweight; must work inside shadow DOM).
-- Exact component prop shapes beyond the list above.
-- Build tooling (Vite/tsup), test stack, docs site.
-- Demo dataset contents.
-- npm scope availability (fall back to another scope if `@sterling-ui` is taken).
+- Verify A2UI 1.0 message names, extension/metadata mechanism, and whether its Lit
+  renderer supports custom catalogs — this decides "extend vs. own renderer".
+- Chart library (light, works in shadow DOM).
+- Exact prop shapes beyond the list above; build tooling, test stack, docs site.
+- Demo dataset contents; npm scope availability.
