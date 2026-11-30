@@ -35,7 +35,7 @@ The Sterling MCP server teaches an agent the components and design rules, checks
 screens, and returns valid A2UI messages. It keeps no state.
 
 ```bash
-npm run mcp          # stdio
+npm run -s mcp       # stdio (-s keeps npm's banner off stdout, which belongs to MCP)
 npm run mcp:http     # streamable HTTP at http://localhost:3333/mcp
 ```
 
@@ -63,6 +63,20 @@ The server's tools are:
 It also provides a `design_screen` prompt and a `sterling://guidance` resource. Until the
 MCP Apps bundle ships, your app renders the messages that `render_screen` returns with
 `<sterling-surface>`.
+
+Your app connects the two sides. It passes the screen to the surface, and passes user
+actions and conflicts back to the agent:
+
+```js
+// render_screen / update_screen result → screen
+surface.processMessages(result.structuredContent.messages, {
+  baseRevision: result.structuredContent.baseRevision, // update_screen only
+});
+// user action → agent (carries metadata.extensions.sterling = { revision, edits })
+surface.addEventListener('sterling-action', (e) => sendToAgent(e.detail));
+// the agent's update would have overwritten a user edit; it was dropped
+surface.addEventListener('sterling-conflict', (e) => sendToAgent({ conflict: e.detail }));
+```
 
 ## How it works
 

@@ -1,5 +1,5 @@
 import { AgentToRendererMessageSchema } from '@a2ui/web_core/v1_0';
-import { createSchemaCatalog } from './catalog.js';
+import { createSchemaCatalog, STERLING_CATALOG_ID } from './catalog.js';
 import { lintScreen, collectSurfaces, childrenOf, type LintWarning, type Node } from './lint.js';
 
 export type ScreenIssueCode =
@@ -8,7 +8,11 @@ export type ScreenIssueCode =
   | 'invalid-props'
   | 'missing-root'
   | 'dangling-child'
-  | 'missing-create-surface';
+  | 'missing-create-surface'
+  | 'wrong-catalog'
+  | 'out-of-order'
+  | 'duplicate-surface'
+  | 'unexpected-create-surface';
 
 export interface ScreenIssue {
   code: ScreenIssueCode;
@@ -70,9 +74,50 @@ function componentIssues(c: Node): ScreenIssue[] {
  */
 export function validateScreen(messages: unknown[], opts: { partial?: boolean } = {}): ScreenReport {
   const errors: ScreenIssue[] = [];
-  const msgs = messages as Message[];
+  const isObject = (m: unknown): m is Message => !!m && typeof m === 'object' && !Array.isArray(m);
+  const msgs = messages.filter(isObject);
+  const created = new Set<string>();
+  const createdAnywhere = new Set(msgs.filter((m) => m.createSurface).map((m) => m.createSurface.surfaceId));
 
-  msgs.forEach((m, i) => {
+  messages.forEach((m, i) => {
+    if (!isObject(m)) {
+      errors.push({
+        code: 'invalid-message',
+        message: `Message ${i} is ${JSON.stringify(m)}, not a message object.`,
+        fix: 'Each array entry must be an A2UI message object like {"version":"1.0","updateComponents":{...}}.',
+      });
+      return;
+    }
+    const surfaceId = (m.createSurface ?? m.updateComponents ?? m.updateDataModel)?.surfaceId;
+    if (m.createSurface) {
+      if (opts.partial) {
+        errors.push({
+          code: 'unexpected-create-surface',
+          message: `Message ${i} creates surface "${surfaceId}" again, but this is an update to an existing screen.`,
+          fix: 'Send only updateComponents / updateDataModel to change an existing screen; use render_screen for a new one.',
+        });
+      } else if (created.has(surfaceId)) {
+        errors.push({
+          code: 'duplicate-surface',
+          message: `Surface "${surfaceId}" is created more than once.`,
+          fix: 'Send one createSurface per surface, before its updates.',
+        });
+      }
+      created.add(surfaceId);
+      if (m.createSurface.catalogId !== STERLING_CATALOG_ID) {
+        errors.push({
+          code: 'wrong-catalog',
+          message: `createSurface for "${surfaceId}" uses catalogId ${JSON.stringify(m.createSurface.catalogId)}, so no Sterling component can render.`,
+          fix: `Set "catalogId": "${STERLING_CATALOG_ID}".`,
+        });
+      }
+    } else if (!opts.partial && createdAnywhere.has(surfaceId) && !created.has(surfaceId)) {
+      errors.push({
+        code: 'out-of-order',
+        message: `Message ${i} updates surface "${surfaceId}" before it is created.`,
+        fix: 'Put the createSurface message first.',
+      });
+    }
     const parsed = AgentToRendererMessageSchema.safeParse(m);
     if (!parsed.success) {
       errors.push({

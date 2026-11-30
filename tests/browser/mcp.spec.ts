@@ -80,6 +80,8 @@ test('http server lists tools', async () => {
     await client.connect(new StreamableHTTPClientTransport(new URL(url)));
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name)).toContain('render_screen');
+    const get = await fetch(url, { headers: { accept: 'text/event-stream' } });
+    expect(get.status).toBe(405);
     const guidance = (await client.callTool({ name: 'get_design_guidance', arguments: {} })) as Result;
     expect(guidance.content[0].text).toMatch(/one task, one screen/i);
     await client.close();

@@ -127,3 +127,11 @@ describe('Sterling MCP server', () => {
     expect(JSON.stringify(res.contents)).toMatch(/one task, one screen/i);
   });
 });
+
+describe('review fixes', () => {
+  it('malformed array entries get an agent-readable error, not a TypeError', async () => {
+    const r = await call('validate_screen', { messages: '[null]' });
+    expect(r.structuredContent.errors[0].code).toBe('invalid-message');
+    expect(text(r)).not.toMatch(/Cannot read properties/);
+  });
+});

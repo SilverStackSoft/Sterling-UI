@@ -23,6 +23,19 @@ function serveHttp(port: number): void {
       res.writeHead(404).end();
       return;
     }
+    // Stateless server: no server-to-client streams (GET) or sessions to delete (DELETE).
+    if (req.method !== 'POST') {
+      res.writeHead(405, { Allow: 'POST' }).end();
+      return;
+    }
+    let body: unknown;
+    try {
+      body = await readJson(req);
+    } catch {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ jsonrpc: '2.0', error: { code: -32700, message: 'Parse error' }, id: null }));
+      return;
+    }
     try {
       // Stateless: a fresh server and transport per request.
       const server = createSterlingServer();
@@ -32,7 +45,6 @@ function serveHttp(port: number): void {
         void server.close();
       });
       await server.connect(transport);
-      const body = req.method === 'POST' ? await readJson(req) : undefined;
       await transport.handleRequest(req, res, body);
     } catch (err) {
       console.error('Sterling MCP request failed:', err);

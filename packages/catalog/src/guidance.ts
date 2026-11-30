@@ -33,8 +33,8 @@ enterprise screens, where one task gets split across several grids, with **one t
   the screen's current revision and the values the user has edited.
 - When you update a screen the user may have changed, pass that \`revision\` as \`baseRevision\`
   to \`update_screen\`. If the user has edited something your update would overwrite, the
-  screen rejects the update and reports a conflict with the user's current values. Rebuild
-  your update from those values instead of overwriting them.
+  screen drops the update and the app sends you a conflict with the user's current values.
+  Rebuild your update from those values instead of overwriting them.
 `;
 
 const BASIC_SUMMARIES: Record<string, string> = {

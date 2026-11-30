@@ -91,3 +91,33 @@ describe('validateScreen', () => {
     expect(r.warnings.map((w) => w.rule)).toContain('collection-only');
   });
 });
+
+describe('validateScreen: surface lifecycle (review fixes)', () => {
+  const body = update([{ id: 'root', component: 'Stat', label: 'a', value: '1' }]);
+
+  it('wrong-catalog when catalogId is missing or not Sterling', () => {
+    const missing = validateScreen([{ version: '1.0', createSurface: { surfaceId: 's' } }, body]);
+    expect(codes(missing)).toEqual(['wrong-catalog']);
+    expect(missing.errors[0].fix).toContain(STERLING_CATALOG_ID);
+    expect(codes(validateScreen([{ version: '1.0', createSurface: { surfaceId: 's', catalogId: 'x' } }, body]))).toEqual([
+      'wrong-catalog',
+    ]);
+  });
+
+  it('out-of-order when a surface is updated before it is created', () => {
+    expect(codes(validateScreen([body, create]))).toEqual(['out-of-order']);
+  });
+
+  it('duplicate-surface when the same surface is created twice', () => {
+    expect(codes(validateScreen([create, body, create]))).toEqual(['duplicate-surface']);
+  });
+
+  it('partial updates must not create the surface again', () => {
+    expect(codes(validateScreen([create, body], { partial: true }))).toEqual(['unexpected-create-surface']);
+  });
+
+  it('non-object messages are invalid-message, not a crash', () => {
+    const r = validateScreen([null, 1, 'x'] as unknown[], { partial: true });
+    expect(codes(r)).toEqual(['invalid-message', 'invalid-message', 'invalid-message']);
+  });
+});
