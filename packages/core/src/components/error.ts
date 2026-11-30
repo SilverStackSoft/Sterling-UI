@@ -1,6 +1,6 @@
 import { html, css, nothing } from 'lit';
 import { z } from 'zod';
-import { A2uiLitElement } from '@a2ui/lit';
+import { SterlingElement } from './base.js';
 
 /** Internal placeholder rendered in place of a node the catalog cannot render. */
 export const SterlingErrorApi = {
@@ -8,7 +8,7 @@ export const SterlingErrorApi = {
   schema: z.object({ message: z.string(), sourceType: z.string().optional() }),
 };
 
-export class SterlingErrorElement extends A2uiLitElement<typeof SterlingErrorApi> {
+export class SterlingErrorElement extends SterlingElement<typeof SterlingErrorApi> {
   protected readonly api = SterlingErrorApi;
   static styles = css`
     div {

@@ -1,9 +1,9 @@
 import { html, css, nothing } from 'lit';
-import { A2uiLitElement } from '@a2ui/lit';
+import { SterlingElement } from './base.js';
 import { DetailApi } from '@sterling-ui/catalog';
 import { str } from './text.js';
 
-export class SterlingDetailElement extends A2uiLitElement<typeof DetailApi> {
+export class SterlingDetailElement extends SterlingElement<typeof DetailApi> {
   protected readonly api = DetailApi;
   static styles = css`
     :host { display: block; font-family: var(--st-font); color: var(--st-text); }
