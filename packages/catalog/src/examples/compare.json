@@ -1,0 +1,41 @@
+[
+  { "version": "1.0", "createSurface": { "surfaceId": "main", "catalogId": "https://silverstacksoft.github.io/Sterling-UI/catalogs/sterling/v1.json" } },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "main",
+      "path": "/vendors",
+      "value": [
+        { "id": "v1", "name": "Northwind", "price": 182000, "weeks": 6, "rating": "4.6" },
+        { "id": "v2", "name": "Bluepeak", "price": 164000, "weeks": 9, "rating": "4.1" },
+        { "id": "v3", "name": "Harbor & Co", "price": 171000, "weeks": 5, "rating": "4.8" }
+      ]
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "main",
+      "components": [
+        { "id": "root", "component": "Section", "title": "Choose a vendor", "description": "Three quotes for the office fit-out, side by side.", "child": "body" },
+        { "id": "body", "component": "Column", "children": ["stats", "tip", "charts", "table", "choose"] },
+        { "id": "stats", "component": "Row", "children": ["cheapest", "fastest", "best"] },
+        { "id": "cheapest", "component": "Stat", "label": "Cheapest", "value": "Bluepeak", "caption": "R 164k" },
+        { "id": "fastest", "component": "Stat", "label": "Fastest", "value": "Harbor & Co", "caption": "5 weeks" },
+        { "id": "best", "component": "Stat", "label": "Best rated", "value": "Harbor & Co", "caption": "4.8 / 5" },
+        { "id": "tip", "component": "Callout", "tone": "info", "title": "Harbor & Co is R 7k more than Bluepeak but 4 weeks sooner", "body": "The move date is fixed, so the delay would cost more than the price difference." },
+        { "id": "charts", "component": "Split", "primary": "price", "secondary": "weeks" },
+        { "id": "price", "component": "Chart", "type": "bar", "title": "Price", "unit": "Rk", "labels": ["Northwind", "Bluepeak", "Harbor & Co"], "series": [ { "name": "Price", "values": [182, 164, 171] } ] },
+        { "id": "weeks", "component": "Chart", "type": "bar", "title": "Delivery (weeks)", "labels": ["Northwind", "Bluepeak", "Harbor & Co"], "series": [ { "name": "Weeks", "values": [6, 9, 5] } ] },
+        { "id": "table", "component": "Table", "caption": "Quotes",
+          "columns": [ { "key": "name", "label": "Vendor" }, { "key": "price", "label": "Price (R)", "align": "end" }, { "key": "weeks", "label": "Weeks", "align": "end" }, { "key": "rating", "label": "Rating", "align": "end" } ],
+          "rows": { "@path": "/vendors" },
+          "selected": { "@path": "/choice" } },
+        { "id": "choose", "component": "ActionBar", "align": "end", "actions": [
+          { "label": "Ask for revised quotes", "action": { "event": { "name": "request_requote" } } },
+          { "label": "Choose selected vendor", "action": { "event": { "name": "choose_vendor", "context": { "vendorId": { "@path": "/choice" } } } }, "variant": "primary" }
+        ] }
+      ]
+    }
+  }
+]

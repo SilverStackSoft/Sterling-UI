@@ -1,0 +1,32 @@
+[
+  { "version": "1.0", "createSurface": { "surfaceId": "main", "catalogId": "https://silverstacksoft.github.io/Sterling-UI/catalogs/sterling/v1.json" } },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "main",
+      "path": "/project",
+      "value": { "name": "Project Atlas", "owner": "Jordan Lee", "budget": 1800, "due": "14 Feb 2027" }
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "main",
+      "components": [
+        { "id": "root", "component": "Section", "title": "Project settings", "description": "Click any value to change it. Changes save when you press Enter.", "child": "body" },
+        { "id": "body", "component": "Column", "children": ["note", "fields", "history"] },
+        { "id": "note", "component": "Callout", "tone": "info", "title": "The budget changed last week", "body": "Finance raised it from R 1.6m to R 1.8m on 24 Nov." },
+        { "id": "fields", "component": "Column", "children": ["name", "owner", "budget", "due"] },
+        { "id": "name", "component": "InlineEdit", "label": "Name", "value": { "@path": "/project/name" }, "action": { "event": { "name": "field_changed", "context": { "field": "name", "value": { "@path": "/project/name" } } } } },
+        { "id": "owner", "component": "InlineEdit", "label": "Owner", "value": { "@path": "/project/owner" }, "action": { "event": { "name": "field_changed", "context": { "field": "owner", "value": { "@path": "/project/owner" } } } } },
+        { "id": "budget", "component": "InlineEdit", "label": "Budget (Rk)", "inputType": "number", "value": { "@path": "/project/budget" }, "action": { "event": { "name": "field_changed", "context": { "field": "budget", "value": { "@path": "/project/budget" } } } } },
+        { "id": "due", "component": "InlineEdit", "label": "Due date", "value": { "@path": "/project/due" }, "action": { "event": { "name": "field_changed", "context": { "field": "due", "value": { "@path": "/project/due" } } } } },
+        { "id": "history", "component": "Timeline", "title": "Recent changes", "items": [
+          { "time": "24 Nov", "title": "Budget raised to R 1.8m", "body": "By Finance.", "tone": "info" },
+          { "time": "02 Nov", "title": "Owner changed to Jordan Lee" },
+          { "time": "15 Oct", "title": "Project created" }
+        ] }
+      ]
+    }
+  }
+]

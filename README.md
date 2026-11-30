@@ -24,9 +24,59 @@ npm run dev
 ```
 
 Every fixture in `examples/html/public/fixtures` is a list of A2UI messages, the kind
-an agent would send. The playground shows the actions the screen sends back and the
-design-lint warnings. Run the tests with `npm run test:unit` and `npm run test:browser`
+an agent would send. Example screens are at `?example=overview`, `review-approve`,
+`compare` and `edit-in-place`. The playground shows the actions the screen sends back and
+the design-lint warnings. Run the tests with `npm run test:unit` and `npm run test:browser`
 (Playwright drives a real Chromium).
+
+## Use with an agent (Sterling MCP)
+
+The Sterling MCP server teaches an agent the components and design rules, checks its
+screens, and returns valid A2UI messages. It keeps no state.
+
+```bash
+npm run -s mcp       # stdio (-s keeps npm's banner off stdout, which belongs to MCP)
+npm run mcp:http     # streamable HTTP at http://localhost:3333/mcp
+```
+
+Claude Code: `claude mcp add sterling -- npx tsx /path/to/Sterling-UI/packages/mcp/src/cli.ts`
+
+Claude Desktop (`claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "sterling": { "command": "npx", "args": ["tsx", "/path/to/Sterling-UI/packages/mcp/src/cli.ts"] }
+  }
+}
+```
+
+The server's tools are:
+- `list_components`
+- `get_component_schema`
+- `get_design_guidance`
+- `validate_screen`
+- `render_screen`
+- `update_screen`: pass the user's last `revision` as `baseRevision`
+- `get_screen_examples`
+
+It also provides a `design_screen` prompt and a `sterling://guidance` resource. Until the
+MCP Apps bundle ships, your app renders the messages that `render_screen` returns with
+`<sterling-surface>`.
+
+Your app connects the two sides. It passes the screen to the surface, and passes user
+actions and conflicts back to the agent:
+
+```js
+// render_screen / update_screen result → screen
+surface.processMessages(result.structuredContent.messages, {
+  baseRevision: result.structuredContent.baseRevision, // update_screen only
+});
+// user action → agent (carries metadata.extensions.sterling = { revision, edits })
+surface.addEventListener('sterling-action', (e) => sendToAgent(e.detail));
+// the agent's update would have overwritten a user edit; it was dropped
+surface.addEventListener('sterling-conflict', (e) => sendToAgent({ conflict: e.detail }));
+```
 
 ## How it works
 
@@ -75,7 +125,7 @@ design-lint warnings. Run the tests with `npm run test:unit` and `npm run test:b
 
 - [x] Foundation: `<sterling-surface>`, tokens, Stat / Detail / Callout / Split / Section, design lint
 - [x] Chart, Timeline, Table, InlineEdit, ActionBar, plus handling for agent and user editing the same thing
-- [ ] Sterling MCP server (catalog, design guidance, validation)
+- [x] Sterling MCP server (catalog, design guidance, validation)
 - [ ] React and Angular wrappers, example agent backend
 - [ ] MCP Apps bundle
 - [ ] WebMCP adapter
