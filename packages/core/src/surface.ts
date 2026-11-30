@@ -2,6 +2,7 @@ import { LitElement, html, css, nothing } from 'lit';
 import { MessageProcessor } from '@a2ui/web_core';
 import '@a2ui/lit';
 import { createSterlingCatalog } from './catalog.js';
+import { tokens, a2uiBridge } from './theme/tokens.js';
 
 type Message = Record<string, any>;
 
@@ -21,9 +22,22 @@ export class SterlingSurface extends LitElement {
     _surface: { state: true },
   };
 
-  static styles = css`
-    :host { display: block; }
-  `;
+  static styles = [
+    tokens,
+    a2uiBridge,
+    css`
+      :host {
+        display: block;
+        background: var(--st-surface);
+        color: var(--st-text);
+        font-family: var(--st-font);
+        border: 1px solid var(--st-border);
+        border-radius: var(--st-radius);
+        padding: var(--st-gap);
+        container-type: inline-size;
+      }
+    `,
+  ];
 
   declare surfaceId?: string;
   declare private _surface: unknown;

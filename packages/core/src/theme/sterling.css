@@ -1,0 +1,12 @@
+/*
+ * Sterling UI public design tokens.
+ * Every token is optional: <sterling-surface> has light and dark defaults.
+ * Set any of these on :root (or any ancestor of a surface) to re-theme it.
+ *
+ * --sterling-bg, --sterling-surface, --sterling-text, --sterling-text-muted,
+ * --sterling-border, --sterling-accent, --sterling-positive, --sterling-negative,
+ * --sterling-warning, --sterling-radius, --sterling-gap, --sterling-font
+ */
+:root {
+  /* example: --sterling-accent: #8250df; */
+}
