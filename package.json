@@ -10,7 +10,9 @@
     "dev": "npm run dev -w examples/html",
     "build": "npm run build --workspaces --if-present",
     "test:unit": "npm run test:unit --workspaces --if-present",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "mcp": "tsx packages/mcp/src/cli.ts",
+    "mcp:http": "tsx packages/mcp/src/cli.ts --http 3333"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",

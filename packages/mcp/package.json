@@ -16,6 +16,10 @@
     "vitest": "^4.0.15"
   },
   "scripts": {
-    "test:unit": "vitest run"
+    "test:unit": "vitest run",
+    "start": "tsx src/cli.ts"
+  },
+  "bin": {
+    "sterling-mcp": "src/cli.ts"
   }
 }

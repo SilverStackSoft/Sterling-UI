@@ -16,7 +16,8 @@ plans per phase in `docs/superpowers/plans/` (roadmap in README).
 ```bash
 npm install && npx playwright install chromium   # first time
 npm run dev                  # playground: http://localhost:5173/?fixture=project-overview
-npm run test:unit            # Vitest in every workspace (packages/catalog, packages/core)
+npm run test:unit            # Vitest in every workspace (catalog, core, mcp)
+npm run mcp                  # Sterling MCP server over stdio (npm run mcp:http → :3333/mcp)
 npm run test:browser         # Playwright, real Chromium; starts the playground via webServer
 npx playwright test tests/browser/table.spec.ts          # one spec file
 npx playwright test -g "sorts rows"                      # one test by name
@@ -39,13 +40,22 @@ layout matters. CI (`.github/workflows/ci.yml`) runs both suites and uploads the
   (`{ name, schema }` using `CommonSchemas` from `@a2ui/web_core/v1_0`), plus `lint.ts` — design
   lint rules phrased *to the agent* (collection-only, no-summary, multiple-tables,
   actions-only-via-navigation). Schema `.describe()` text is agent-facing guidance (when to use /
-  when not to) and will be served by the MCP server.
+  when not to) served by the MCP server. Also DOM-free and shared by browser + Node:
+  `catalog.ts` (`STERLING_CATALOG_ID`, `STERLING_APIS`, `createSchemaCatalog()`), `validate.ts`
+  (`validateScreen` — A2UI envelope + per-component schema + root/dangling-child checks + lint),
+  `guidance.ts` (`DESIGN_GUIDANCE`, `componentGuide()`), `examples/*.json` (`SCREEN_EXAMPLES`).
+  A new Sterling component must be added to `STERLING_APIS` too.
+- **`packages/mcp`**: stateless MCP server (`createSterlingServer()` in `src/server.ts`, official
+  TS SDK) wrapping the catalog package; `src/cli.ts` serves stdio or `--http <port>`. Run with
+  `tsx` (source imports use `.js` specifiers, so plain Node type-stripping won't resolve them).
+  Unit tests use the SDK's `InMemoryTransport`; `tests/browser/mcp.spec.ts` spawns the real CLI.
 - **`packages/core`**: Lit elements implementing those APIs, `createSterlingCatalog()` (derives
   A2UI's basic v1 catalog and appends Sterling entries — new components are registered in the
   `STERLING_COMPONENTS` list in `src/catalog.ts` and exported from the catalog `index.ts`), and
   `SterlingSurface` (`src/surface.ts`).
 - **`examples/html`**: Vite playground. `?fixture=<name>` loads
-  `public/fixtures/<name>.json` (an array of A2UI messages); `#action-log` shows outbound
+  `public/fixtures/<name>.json` (an array of A2UI messages), `?example=<name>` loads a catalog
+  example, and `window.sterlingPlayground.show(messages)` swaps the screen; `#action-log` shows outbound
   actions/conflicts, `#lint` shows lint warnings (`data-count`, `li[data-rule]`). Browser tests
   drive this page.
 
