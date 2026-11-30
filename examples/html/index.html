@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sterling Playground</title>
+    <style>
+      body { margin: 0; font-family: system-ui, sans-serif; background: #f6f7f9; color: #1b1f24; }
+      #surface-host { display: block; min-height: 120px; }
+      main { max-width: 1200px; margin: 0 auto; padding: 16px; }
+      #panels { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+      #panels h2 { font-size: 13px; margin: 0 0 4px; color: #57606a; }
+      pre, ul { font-size: 12px; background: #fff; border: 1px solid #d0d7de; border-radius: 6px; padding: 8px; margin: 0; min-height: 40px; overflow-x: auto; }
+      @media (max-width: 720px) { #panels { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div id="surface-host"></div>
+      <section id="panels">
+        <div><h2>Actions sent to agent</h2><pre id="action-log"></pre></div>
+        <div><h2>Design lint</h2><ul id="lint"></ul></div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

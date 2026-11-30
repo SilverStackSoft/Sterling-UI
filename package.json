@@ -1,0 +1,16 @@
+{
+  "name": "sterling-ui",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/*", "examples/*"],
+  "scripts": {
+    "dev": "npm run dev -w examples/html",
+    "build": "npm run build --workspaces --if-present",
+    "test:unit": "npm run test:unit --workspaces --if-present",
+    "test:browser": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "typescript": "5.9.3"
+  }
+}
