@@ -2,6 +2,13 @@
   "name": "@sterling-ui/example-html",
   "private": true,
   "type": "module",
-  "scripts": { "dev": "vite" },
-  "devDependencies": { "vite": "8.4.0" }
+  "scripts": {
+    "dev": "vite"
+  },
+  "devDependencies": {
+    "vite": "8.4.0"
+  },
+  "dependencies": {
+    "@sterling-ui/core": "*"
+  }
 }

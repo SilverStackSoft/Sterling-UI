@@ -1,0 +1,20 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "main",
+      "catalogId": "https://silverstacksoft.github.io/Sterling-UI/catalogs/sterling/v1.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "main",
+      "components": [
+        { "id": "root", "component": "Column", "children": ["bogus", "still_here"] },
+        { "id": "bogus", "component": "Bogus", "label": "nope" },
+        { "id": "still_here", "component": "Text", "text": "Still rendered" }
+      ]
+    }
+  }
+]
