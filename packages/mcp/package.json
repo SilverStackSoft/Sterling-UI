@@ -8,6 +8,14 @@
   "types": "src/index.ts",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "zod": "^3.25.76"
+    "zod": "^3.25.76",
+    "@sterling-ui/catalog": "*"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.15",
+    "vitest": "^4.0.15"
+  },
+  "scripts": {
+    "test:unit": "vitest run"
   }
 }
