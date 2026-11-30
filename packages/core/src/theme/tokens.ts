@@ -11,6 +11,7 @@ export const lightTokens = {
   positive: '#1a7f37',
   negative: '#cf222e',
   warning: '#9a6700',
+  'on-accent': '#ffffff',
   radius: '8px',
   gap: '16px',
   font: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
@@ -27,6 +28,7 @@ export const darkTokens: Record<keyof typeof lightTokens, string> = {
   positive: '#3fb950',
   negative: '#f85149',
   warning: '#d29922',
+  'on-accent': '#0d1117',
 };
 
 /** Resolves each public token into a private `--st-*` var with a theme default. */
@@ -55,7 +57,7 @@ export const a2uiBridge = css`
   :host {
     --a2ui-color-primary: var(--st-accent);
     --a2ui-color-primary-hover: color-mix(in srgb, var(--st-accent) 85%, black);
-    --a2ui-color-on-primary: #ffffff;
+    --a2ui-color-on-primary: var(--st-on-accent);
     --a2ui-color-surface: var(--st-surface);
     --a2ui-color-on-surface: var(--st-text);
     --a2ui-color-background: var(--st-bg);

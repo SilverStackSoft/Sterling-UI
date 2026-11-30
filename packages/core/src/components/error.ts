@@ -12,11 +12,11 @@ export class SterlingErrorElement extends SterlingElement<typeof SterlingErrorAp
   protected readonly api = SterlingErrorApi;
   static styles = css`
     div {
-      border: 1px dashed var(--sterling-negative, #cf222e);
-      color: var(--sterling-negative, #cf222e);
-      border-radius: var(--sterling-radius, 6px);
+      border: 1px dashed var(--st-negative);
+      color: var(--st-negative);
+      border-radius: var(--st-radius);
       padding: 8px 12px;
-      font: 12px/1.4 var(--sterling-font, system-ui, sans-serif);
+      font: 12px/1.4 var(--st-font);
     }
   `;
   render() {

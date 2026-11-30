@@ -44,8 +44,22 @@ export class SterlingSurface extends LitElement {
   private catalog = createSterlingCatalog();
   private processor = this.createProcessor();
   private pending: Message[] = [];
+  /** True when surfaceId was picked from the first createSurface rather than set by the host. */
+  private autoSurfaceId = false;
+  private lastMessages: Message[] = [];
 
+  get messages(): Message[] {
+    return this.lastMessages;
+  }
+
+  /** Replace the whole screen: resets the processor, surface and any queued messages. */
   set messages(messages: Message[]) {
+    this.lastMessages = messages;
+    this.pending = [];
+    if (this.autoSurfaceId) {
+      this.surfaceId = undefined;
+      this.autoSurfaceId = false;
+    }
     this.processor = this.createProcessor();
     this._surface = undefined;
     this.processMessages(messages);
@@ -83,8 +97,19 @@ export class SterlingSurface extends LitElement {
       unifiedOutbound: true,
     } as never);
     processor.onSurfaceCreated((s: { id: string }) => {
-      if (!this.surfaceId) this.surfaceId = s.id;
+      if (!this.surfaceId) {
+        this.surfaceId = s.id;
+        this.autoSurfaceId = true;
+      }
       if (s.id === this.surfaceId) this._surface = s;
+    });
+    processor.onSurfaceDeleted((id: string) => {
+      if (id !== this.surfaceId) return;
+      this._surface = undefined;
+      if (this.autoSurfaceId) {
+        this.surfaceId = undefined;
+        this.autoSurfaceId = false;
+      }
     });
     return processor;
   }
@@ -96,12 +121,20 @@ export class SterlingSurface extends LitElement {
   }
 
   /** Why a component cannot render, or undefined if it is valid for the catalog. */
-  private problemWith(c: Message): string | undefined {
+  private problemWith(c: Message, surfaceId: string): string | undefined {
+    if (c.component === undefined) {
+      // v1.0 partial update: the type comes from the existing component.
+      const existing = (this.processor as any).model?.getSurface?.(surfaceId)?.componentsModel?.get?.(c.id);
+      return existing ? undefined : `Component "${c.id}" has no "component" type and does not exist yet.`;
+    }
     const entry = (this.catalog.components as Map<string, { schema?: { safeParse(v: unknown): any } }>).get(
       c.component,
     );
     if (!entry) return `Unknown component type "${c.component}" (id "${c.id}").`;
-    const { id: _id, component: _type, ...props } = c;
+    // Validate only the props: drop id, type and A2UI envelope keys (@accessibility, @metadata, ...).
+    const props = Object.fromEntries(
+      Object.entries(c).filter(([k]) => k !== 'id' && k !== 'component' && !k.startsWith('@')),
+    );
     const result = entry.schema?.safeParse(props);
     if (result && !result.success) {
       const issues = result.error.issues
@@ -117,7 +150,7 @@ export class SterlingSurface extends LitElement {
     const body = message.updateComponents ?? message.createSurface;
     if (!body?.components) return message;
     const components = body.components.map((c: Message) => {
-      const problem = this.problemWith(c);
+      const problem = this.problemWith(c, body.surfaceId);
       if (!problem) return c;
       const detail: SterlingErrorDetail = { surfaceId: body.surfaceId, componentId: c.id, message: problem };
       this.emitError(detail);
