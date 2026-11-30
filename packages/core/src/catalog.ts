@@ -1,5 +1,6 @@
 import { basicCatalog } from '@a2ui/web_core/catalogs/basic/v1';
 import { SterlingErrorEntry } from './components/error.js';
+import { TableEntry } from './components/table.js';
 import { TimelineEntry } from './components/timeline.js';
 import { ChartEntry } from './components/chart.js';
 import { StatEntry } from './components/stat.js';
@@ -12,7 +13,7 @@ export const STERLING_CATALOG_ID =
   'https://silverstacksoft.github.io/Sterling-UI/catalogs/sterling/v1.json';
 
 /** Sterling component entries; later tasks append here. */
-const STERLING_COMPONENTS: unknown[] = [SterlingErrorEntry, StatEntry, DetailEntry, CalloutEntry, SplitEntry, SectionEntry, ChartEntry, TimelineEntry];
+const STERLING_COMPONENTS: unknown[] = [SterlingErrorEntry, StatEntry, DetailEntry, CalloutEntry, SplitEntry, SectionEntry, ChartEntry, TimelineEntry, TableEntry];
 
 export function createSterlingCatalog(extra: unknown[] = []) {
   const basicNames = [...(basicCatalog.components as Map<string, unknown>).keys()];
