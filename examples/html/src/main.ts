@@ -1,9 +1,24 @@
 import '@sterling-ui/core';
+import { lintScreen } from '@sterling-ui/catalog';
 
 const params = new URLSearchParams(location.search);
 const fixture = params.get('fixture') ?? 'hello';
 const host = document.getElementById('surface-host')!;
 const actionLog = document.getElementById('action-log')!;
+const lint = document.getElementById('lint')!;
+
+function renderLint(messages: unknown[]): void {
+  const warnings = lintScreen(messages as never);
+  lint.replaceChildren(
+    ...warnings.map((w) => {
+      const li = document.createElement('li');
+      li.dataset.rule = w.rule;
+      li.textContent = `${w.rule}: ${w.message} ${w.suggestion}`;
+      return li;
+    }),
+  );
+  lint.dataset.count = String(warnings.length);
+}
 
 async function load(): Promise<void> {
   const res = await fetch(`/fixtures/${encodeURIComponent(fixture)}.json`);
@@ -20,6 +35,7 @@ async function load(): Promise<void> {
   });
   host.appendChild(surface);
   surface.processMessages(messages);
+  renderLint(messages);
   host.dataset.fixture = fixture;
 }
 

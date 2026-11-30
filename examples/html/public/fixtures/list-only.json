@@ -1,0 +1,16 @@
+[
+  { "version": "1.0", "createSurface": { "surfaceId": "main", "catalogId": "https://silverstacksoft.github.io/Sterling-UI/catalogs/sterling/v1.json" } },
+  { "version": "1.0", "updateDataModel": { "surfaceId": "main", "path": "/tasks", "value": [ { "name": "Design review" }, { "name": "Vendor sign-off" }, { "name": "Kick-off deck" } ] } },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "main",
+      "components": [
+        { "id": "root", "component": "Column", "children": ["h", "tasks"] },
+        { "id": "h", "component": "Text", "text": "All tasks" },
+        { "id": "tasks", "component": "List", "children": { "componentId": "row", "path": "/tasks" } },
+        { "id": "row", "component": "Text", "text": { "@path": "name" } }
+      ]
+    }
+  }
+]
