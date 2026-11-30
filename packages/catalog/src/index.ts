@@ -9,3 +9,5 @@ export { TimelineApi } from './components/timeline.js';
 export { TableApi } from './components/table.js';
 export { InlineEditApi } from './components/inline-edit.js';
 export { ActionBarApi } from './components/action-bar.js';
+export { STERLING_CATALOG_ID, STERLING_APIS, createSchemaCatalog, basicComponentNames } from './catalog.js';
+export { validateScreen, type ScreenReport, type ScreenIssue, type ScreenIssueCode } from './validate.js';

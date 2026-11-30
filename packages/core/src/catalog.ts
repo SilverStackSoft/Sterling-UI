@@ -11,8 +11,9 @@ import { CalloutEntry } from './components/callout.js';
 import { SplitEntry } from './components/split.js';
 import { SectionEntry } from './components/section.js';
 
-export const STERLING_CATALOG_ID =
-  'https://silverstacksoft.github.io/Sterling-UI/catalogs/sterling/v1.json';
+import { STERLING_CATALOG_ID } from '@sterling-ui/catalog';
+
+export { STERLING_CATALOG_ID };
 
 /** Sterling component entries; later tasks append here. */
 const STERLING_COMPONENTS: unknown[] = [SterlingErrorEntry, StatEntry, DetailEntry, CalloutEntry, SplitEntry, SectionEntry, ChartEntry, TimelineEntry, TableEntry, InlineEditEntry, ActionBarEntry];

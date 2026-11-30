@@ -15,7 +15,7 @@ export interface LintWarning {
   suggestion: string;
 }
 
-type Node = { id: string; component: string; [prop: string]: unknown };
+export type Node = { id: string; component: string; [prop: string]: unknown };
 type Message = Record<string, any>;
 
 const LAYOUT = new Set(['Row', 'Column', 'Card', 'Section', 'Split', 'Tabs', 'Modal']);
@@ -24,7 +24,7 @@ const COLLECTIONS = new Set(['List', 'Table']);
 const SUMMARY = new Set(['Stat', 'Callout']);
 
 /** Final component set per surface after applying every message in order. */
-function collectSurfaces(messages: Message[]): Map<string, Map<string, Node>> {
+export function collectSurfaces(messages: Message[]): Map<string, Map<string, Node>> {
   const surfaces = new Map<string, Map<string, Node>>();
   for (const m of messages) {
     const body = m.createSurface ?? m.updateComponents;
@@ -38,7 +38,7 @@ function collectSurfaces(messages: Message[]): Map<string, Map<string, Node>> {
 }
 
 /** Child ids in render order, with the tab index for children of Tabs. */
-function childrenOf(node: Node): { id: string; tab?: number }[] {
+export function childrenOf(node: Node): { id: string; tab?: number }[] {
   const out: { id: string; tab?: number }[] = [];
   const add = (v: unknown, tab?: number) => {
     if (typeof v === 'string') out.push({ id: v, tab });

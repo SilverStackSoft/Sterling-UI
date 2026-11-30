@@ -1,0 +1,13 @@
+{
+  "name": "@sterling-ui/mcp",
+  "version": "0.0.0",
+  "description": "Sterling UI MCP server: component catalog, design guidance and screen validation for agents.",
+  "type": "module",
+  "license": "MIT",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^3.25.76"
+  }
+}
