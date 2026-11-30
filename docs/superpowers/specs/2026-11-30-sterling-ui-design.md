@@ -151,6 +151,15 @@ Design tokens as CSS custom properties; light + dark; host-overridable; `::part`
   adapter** of recorded A2UI messages for deterministic demos and e2e tests.
 - Small eval script: fixed prompts → validator + design-lint scores. Not a CI gate in v1.
 
+### GitHub landing (user request)
+
+- `README.md` is the landing page: the pitch (screens built by agents, not grids), how it
+  fits A2UI / MCP Apps / WebMCP, quick start, packages, status.
+- A GitHub Pages site (`site/`, deployed by a GitHub Actions workflow) with the pitch, a
+  live `<sterling-surface>` demo running the replay adapter (no API key), and a
+  "grid screens vs one task screen" before/after.
+- Repo hygiene: MIT `LICENSE`, `CONTRIBUTING.md`, issue templates.
+
 ### Definition of done for v1
 
 Against the demo data MCP, one conversation produces one task-focused screen (summary +
