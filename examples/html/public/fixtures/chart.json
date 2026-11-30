@@ -1,0 +1,20 @@
+[
+  { "version": "1.0", "createSurface": { "surfaceId": "main", "catalogId": "https://silverstacksoft.github.io/Sterling-UI/catalogs/sterling/v1.json" } },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "main",
+      "components": [
+        { "id": "root", "component": "Column", "children": ["bar", "line", "donut", "edge"] },
+        { "id": "bar", "component": "Chart", "type": "bar", "title": "Spend vs plan", "labels": ["Q1", "Q2", "Q3"], "unit": "Rk",
+          "series": [ { "name": "Plan", "values": [400, 500, 600] }, { "name": "Actual", "values": [380, 560, 640] } ] },
+        { "id": "line", "component": "Chart", "type": "line", "title": "Tasks closed", "labels": ["W1", "W2", "W3", "W4", "W5"],
+          "series": [ { "name": "Team A", "values": [4, 7, 6, 9, 12] }, { "name": "Team B", "values": [2, 3, 5, 5, 8] } ] },
+        { "id": "donut", "component": "Chart", "type": "donut", "title": "Task status", "labels": ["Done", "In progress", "Blocked"],
+          "series": [ { "name": "Tasks", "values": [42, 16, 2] } ] },
+        { "id": "edge", "component": "Chart", "type": "area", "title": "Variance", "labels": ["Jan", "Feb", "Mar", "Apr"],
+          "series": [ { "name": "Variance", "values": [0, -20, 15, 0] }, { "name": "Zero", "values": [0, 0, 0, 0] } ] }
+      ]
+    }
+  }
+]

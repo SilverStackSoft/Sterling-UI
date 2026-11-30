@@ -12,6 +12,12 @@ export const lightTokens = {
   negative: '#cf222e',
   warning: '#9a6700',
   'on-accent': '#ffffff',
+  'chart-1': '#0969da',
+  'chart-2': '#1a7f37',
+  'chart-3': '#bf8700',
+  'chart-4': '#8250df',
+  'chart-5': '#cf222e',
+  'chart-6': '#1b7c83',
   radius: '8px',
   gap: '16px',
   font: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
@@ -29,6 +35,12 @@ export const darkTokens: Record<keyof typeof lightTokens, string> = {
   negative: '#f85149',
   warning: '#d29922',
   'on-accent': '#0d1117',
+  'chart-1': '#4493f8',
+  'chart-2': '#3fb950',
+  'chart-3': '#d29922',
+  'chart-4': '#a371f7',
+  'chart-5': '#f85149',
+  'chart-6': '#39c5cf',
 };
 
 /** Resolves each public token into a private `--st-*` var with a theme default. */
