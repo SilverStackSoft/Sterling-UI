@@ -76,7 +76,8 @@ function walk(nodes: Map<string, Node>): Walked[] {
   return out;
 }
 
-const hasAction = (n: Node) => n.component === 'Button' || (n.component === 'Callout' && !!n.action);
+const INLINE_ACTIONS = new Set(['Button', 'ActionBar', 'InlineEdit']);
+const hasAction = (n: Node) => INLINE_ACTIONS.has(n.component) || (n.component === 'Callout' && !!n.action);
 
 export function lintScreen(messages: Message[]): LintWarning[] {
   const warnings: LintWarning[] = [];

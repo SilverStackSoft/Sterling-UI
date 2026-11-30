@@ -107,8 +107,12 @@ A2UI update messages. Loop.
 keeps a `revision` that bumps on every applied change (agent update or user edit). Actions
 sent to the agent carry `revision` and user-edited values. Agent updates carry
 `baseRevision`; if they touch a node the user edited since, the surface rejects them and
-emits a conflict event with current state for the agent to retry. Carried in A2UI's
-extension/metadata fields so non-Sterling A2UI tooling ignores it safely.
+emits a conflict event with current state for the agent to retry. Outbound actions carry
+it in A2UI's `action.metadata.extensions.sterling`. A2UI 1.0 allows `metadata` only on
+`createSurface`, so an agent's `baseRevision` travels beside the messages
+(`processMessages(messages, { baseRevision })`, and a `baseRevision` argument on the MCP
+tools). This keeps the messages pure A2UI. Body metadata is also accepted, and stripped
+before the messages reach A2UI.
 
 ### Three delivery channels (all v1 — user decision)
 

@@ -10,7 +10,18 @@ test('reference screen renders all parts', async ({ page }) => {
   await expect(page.locator('sterling-callout')).toContainText('2 tasks are blocked');
   await expect(page.getByText('Vendor sign-off', { exact: true })).toBeVisible();
   await expect(page.locator('sterling-detail')).toContainText('Jordan Lee');
+  await expect(page.locator('sterling-chart [part="bar"]')).toHaveCount(8);
+  await expect(page.locator('sterling-timeline [part="item"]')).toHaveCount(3);
+  await expect(page.locator('sterling-table tbody tr')).toHaveCount(4);
+  await expect(page.locator('sterling-action-bar').getByRole('button', { name: 'Approve plan' })).toBeVisible();
+  await expect(page.locator('sterling-inline-edit')).toContainText('Design sign-off, 20 Dec');
   await shot(page, 'reference-light');
+});
+
+test('selecting a task row round-trips with its id', async ({ page }) => {
+  await openFixture(page, 'project-overview');
+  await page.locator('sterling-table tbody tr', { hasText: 'Vendor sign-off' }).click();
+  await expect(page.locator('#action-log')).toContainText('"taskId":"t2"');
 });
 
 test('reference screen has zero lint warnings', async ({ page }) => {

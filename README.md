@@ -74,7 +74,7 @@ design-lint warnings. Run the tests with `npm run test:unit` and `npm run test:b
 ## Roadmap
 
 - [x] Foundation: `<sterling-surface>`, tokens, Stat / Detail / Callout / Split / Section, design lint
-- [ ] Chart, Timeline, Table, InlineEdit, ActionBar, plus handling for agent and user editing the same thing
+- [x] Chart, Timeline, Table, InlineEdit, ActionBar, plus handling for agent and user editing the same thing
 - [ ] Sterling MCP server (catalog, design guidance, validation)
 - [ ] React and Angular wrappers, example agent backend
 - [ ] MCP Apps bundle

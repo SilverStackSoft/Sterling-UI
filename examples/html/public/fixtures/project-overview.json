@@ -7,11 +7,12 @@
       "path": "/",
       "value": {
         "budget": { "spent": "R 1.2m", "of": "of R 1.8m budget" },
+        "milestone": "Design sign-off, 20 Dec",
         "tasks": [
-          { "name": "Design review", "status": "Blocked · waiting on approval" },
-          { "name": "Vendor sign-off", "status": "Blocked · contract with legal" },
-          { "name": "Kick-off deck", "status": "In progress · due Fri" },
-          { "name": "Site survey", "status": "Done" }
+          { "id": "t1", "name": "Design review", "status": "Blocked", "owner": "Sam", "days": 6 },
+          { "id": "t2", "name": "Vendor sign-off", "status": "Blocked", "owner": "Alex", "days": 9 },
+          { "id": "t3", "name": "Kick-off deck", "status": "In progress", "owner": "Jordan", "days": 2 },
+          { "id": "t4", "name": "Site survey", "status": "Done", "owner": "Priya", "days": 0 }
         ]
       }
     }
@@ -22,23 +23,36 @@
       "surfaceId": "main",
       "components": [
         { "id": "root", "component": "Section", "title": "Project Atlas", "description": "Everything you need to unblock this week, on one screen.", "child": "body" },
-        { "id": "body", "component": "Column", "children": ["stats", "blocked", "split"] },
+        { "id": "body", "component": "Column", "children": ["stats", "blocked", "split", "burn", "actions"] },
         { "id": "stats", "component": "Row", "children": ["stat_budget", "stat_tasks", "stat_days"] },
         { "id": "stat_budget", "component": "Stat", "label": "Budget spent", "value": { "@path": "/budget/spent" }, "caption": { "@path": "/budget/of" } },
         { "id": "stat_tasks", "component": "Stat", "label": "Tasks done", "value": "42 / 60", "delta": "+6 this week", "trend": "up" },
         { "id": "stat_days", "component": "Stat", "label": "Days left", "value": "12", "delta": "3 behind plan", "trend": "down" },
         { "id": "blocked", "component": "Callout", "tone": "warning", "title": "2 tasks are blocked", "body": "Design review and vendor sign-off are waiting on approvals.", "action": { "event": { "name": "review_blocked" } }, "actionLabel": "Review blocked tasks" },
-        { "id": "split", "component": "Split", "primary": "task_list", "secondary": "facts", "ratio": "2:1" },
-        { "id": "task_list", "component": "List", "children": { "componentId": "task_row", "path": "/tasks" } },
-        { "id": "task_row", "component": "Card", "child": "task_text" },
-        { "id": "task_text", "component": "Column", "children": ["task_name", "task_status"] },
-        { "id": "task_name", "component": "Text", "text": { "@path": "name" } },
-        { "id": "task_status", "component": "Text", "text": { "@path": "status" }, "variant": "caption" },
+        { "id": "split", "component": "Split", "primary": "task_table", "secondary": "side", "ratio": "2:1" },
+        { "id": "task_table", "component": "Table", "caption": "Tasks",
+          "columns": [ { "key": "name", "label": "Task" }, { "key": "status", "label": "Status" }, { "key": "owner", "label": "Owner" }, { "key": "days", "label": "Days open", "align": "end" } ],
+          "rows": { "@path": "/tasks" },
+          "selected": { "@path": "/selectedTask" },
+          "action": { "event": { "name": "open_task", "context": { "taskId": { "@path": "/selectedTask" } } } } },
+        { "id": "side", "component": "Column", "children": ["facts", "milestone", "activity"] },
         { "id": "facts", "component": "Detail", "title": "Project facts", "items": [
           { "label": "Owner", "value": "Jordan Lee" },
           { "label": "Due", "value": "14 Feb 2027" },
-          { "label": "Status", "value": "At risk" },
-          { "label": "Team", "value": "6 people" }
+          { "label": "Status", "value": "At risk" }
+        ] },
+        { "id": "milestone", "component": "InlineEdit", "label": "Next milestone", "value": { "@path": "/milestone" },
+          "action": { "event": { "name": "milestone_changed", "context": { "milestone": { "@path": "/milestone" } } } } },
+        { "id": "activity", "component": "Timeline", "title": "Recent activity", "items": [
+          { "time": "Today", "title": "Vendor sign-off blocked", "tone": "danger" },
+          { "time": "Yesterday", "title": "Kick-off deck drafted", "tone": "info" },
+          { "time": "Mon", "title": "Site survey done", "tone": "success" }
+        ] },
+        { "id": "burn", "component": "Chart", "type": "bar", "title": "Spend vs plan", "unit": "Rk", "labels": ["Sep", "Oct", "Nov", "Dec"],
+          "series": [ { "name": "Plan", "values": [300, 350, 400, 450] }, { "name": "Actual", "values": [280, 390, 470, 60] } ] },
+        { "id": "actions", "component": "ActionBar", "align": "end", "actions": [
+          { "label": "Message team", "action": { "event": { "name": "message_team" } } },
+          { "label": "Approve plan", "action": { "event": { "name": "approve_plan" } }, "variant": "primary" }
         ] }
       ]
     }

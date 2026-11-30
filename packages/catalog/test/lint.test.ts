@@ -94,3 +94,30 @@ describe('lintScreen', () => {
     expect(w.suggestion).toMatch(/Stat/);
   });
 });
+
+describe('lintScreen with Plan 2 components', () => {
+  it('ActionBar in the first tab satisfies the actions rule', () => {
+    expect(
+      rules([
+        { id: 'root', component: 'Column', children: ['s', 'tabs'] },
+        { id: 's', component: 'Stat', label: 'a', value: '1' },
+        { id: 'tabs', component: 'Tabs', tabs: [{ title: 'Overview', child: 'bar' }, { title: 'More', child: 'b' }] },
+        { id: 'bar', component: 'ActionBar', actions: [{ label: 'Go', action: { event: { name: 'go' } } }] },
+        { id: 'b', component: 'Button', child: 'bl', action: { event: { name: 'x' } } },
+        { id: 'bl', component: 'Text', text: 'X' },
+      ]),
+    ).toEqual([]);
+  });
+
+  it('a Chart and Timeline count as content, a Stat-led screen with one Table is clean', () => {
+    expect(
+      rules([
+        { id: 'root', component: 'Column', children: ['s', 'chart', 'table', 'tl'] },
+        { id: 's', component: 'Stat', label: 'a', value: '1' },
+        { id: 'chart', component: 'Chart', type: 'bar', labels: [], series: [] },
+        { id: 'table', component: 'Table', columns: [], rows: [] },
+        { id: 'tl', component: 'Timeline', items: [] },
+      ]),
+    ).toEqual([]);
+  });
+});
