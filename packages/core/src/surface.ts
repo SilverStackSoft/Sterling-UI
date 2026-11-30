@@ -3,7 +3,7 @@ import { MessageProcessor } from '@a2ui/web_core';
 import '@a2ui/lit';
 import { createSterlingCatalog } from './catalog.js';
 import { tokens, a2uiBridge } from './theme/tokens.js';
-import { EditTracker, findConflict, baseRevisionOf, stripSterlingMetadata } from './conflicts.js';
+import { EditTracker, findConflict, baseRevisionOf, stripSterlingMetadata, pathsWritten } from './conflicts.js';
 
 type Message = Record<string, any>;
 
@@ -87,7 +87,7 @@ export class SterlingSurface extends LitElement {
       this.autoSurfaceId = false;
     }
     this.processor = this.createProcessor();
-    this.tracker = new EditTracker();
+    this.tracker.resetEdits();
     this._surface = undefined;
     this.processMessages(messages);
   }
@@ -117,6 +117,7 @@ export class SterlingSurface extends LitElement {
       } finally {
         this.applyingAgent = false;
       }
+      this.tracker.clearEdits(pathsWritten(message));
       this.tracker.bump();
     }
   }

@@ -51,6 +51,13 @@ export function pathsTouched(message: Message): string[] {
   return [...out];
 }
 
+/** Data-model paths a message writes values to (not merely binds to). */
+export function pathsWritten(message: Message): string[] {
+  if (message.updateDataModel) return [norm(message.updateDataModel.path ?? '/')];
+  if (message.createSurface?.dataModel) return ['/'];
+  return [];
+}
+
 export class EditTracker {
   revision = 0;
   private edits = new Map<string, number>();
@@ -62,6 +69,18 @@ export class EditTracker {
 
   recordUserEdit(path: string): void {
     this.edits.set(norm(path), this.bump());
+  }
+
+  /** Forget edits that an applied agent write has replaced. */
+  clearEdits(paths: string[]): void {
+    for (const edited of [...this.edits.keys()]) {
+      if (paths.some((p) => overlaps(edited, p))) this.edits.delete(edited);
+    }
+  }
+
+  /** New screen: forget all edits but keep counting, so old baseRevisions stay stale. */
+  resetEdits(): void {
+    this.edits.clear();
   }
 
   editedSince(rev: number): string[] {
@@ -97,8 +116,10 @@ export function findConflict(
   tracker: EditTracker,
   baseRevision: number | undefined = baseRevisionOf(message),
 ): string[] {
-  const base = baseRevision;
-  if (base === undefined || base >= tracker.revision) return [];
+  if (baseRevision === undefined) return [];
+  // A revision from the future was not issued by this surface: treat it as fully stale.
+  const base = baseRevision > tracker.revision ? 0 : baseRevision;
+  if (base >= tracker.revision) return [];
   const touched = pathsTouched(message);
   return tracker.editedSince(base).filter((edited) => touched.some((t) => overlaps(edited, t)));
 }

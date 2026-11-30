@@ -35,11 +35,11 @@ export class SterlingTableElement extends SterlingElement<typeof TableApi> {
     [part='empty'] { text-align: center; color: var(--st-text-muted); padding: 16px; cursor: default; }
   `;
 
-  private sorted(rows: Row[]): Row[] {
+  private sorted(rows: { row: Row; index: number }[]): { row: Row; index: number }[] {
     if (!this.sortKey) return rows;
     const k = this.sortKey;
     const dir = this.sortDir === 'descending' ? -1 : 1;
-    return [...rows].sort((a, b) => dir * compare(a[k], b[k]));
+    return [...rows].sort((a, b) => dir * compare(a.row[k], b.row[k]));
   }
 
   private sortBy(key: string): void {
@@ -79,8 +79,8 @@ export class SterlingTableElement extends SterlingElement<typeof TableApi> {
       <tbody>
         ${rows.length === 0
           ? html`<tr><td part="empty" colspan=${columns.length}>${p.emptyText ?? 'Nothing to show'}</td></tr>`
-          : this.sorted(rows).map((r, i) => {
-              const key = str(r[keyField] ?? i);
+          : this.sorted(rows.map((row, index) => ({ row, index }))).map(({ row: r, index }) => {
+              const key = str(r[keyField] ?? index);
               return html`<tr
                 part="row"
                 tabindex="0"

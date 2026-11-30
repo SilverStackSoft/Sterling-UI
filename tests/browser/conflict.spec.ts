@@ -88,3 +88,26 @@ test('baseRevision can be passed as a processMessages option', async ({ page }) 
   await expect(owner(page)).toContainText('Sam Rivera');
   await expect(page.locator('sterling-stat')).toContainText('R 2.1m');
 });
+
+test('revision keeps counting when messages are replaced, so stale updates stay stale', async ({ page }) => {
+  await openFixture(page, 'conflict');
+  const fixture = await (await page.request.get('/fixtures/conflict.json')).json();
+  const before = await revision(page);
+  await page.evaluate((m) => {
+    (document.querySelector('#surface-host sterling-surface') as unknown as { messages: unknown[] }).messages = m;
+  }, fixture);
+  expect(await revision(page)).toBeGreaterThan(before);
+  await userEditsOwner(page, 'Sam Rivera');
+  await send(page, [agentData('/project/owner', 'Agent pick', before)]);
+  await expect(page.locator('#action-log')).toContainText('"conflict"');
+  await expect(owner(page)).toContainText('Sam Rivera');
+});
+
+test('an agent write replaces the user edit in reported edits', async ({ page }) => {
+  await openFixture(page, 'conflict');
+  await userEditsOwner(page, 'Sam Rivera');
+  await send(page, [agentData('/project/owner', 'Agent pick')]);
+  await expect(owner(page)).toContainText('Agent pick');
+  await surface(page).getByRole('button', { name: 'Save' }).click();
+  await expect(page.locator('#action-log')).toContainText('"edits":{}');
+});

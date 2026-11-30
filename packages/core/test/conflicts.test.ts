@@ -89,3 +89,36 @@ describe('stripSterlingMetadata', () => {
     expect(stripSterlingMetadata(create)).toBe(create);
   });
 });
+
+describe('review fixes', () => {
+  it('resetEdits keeps the revision counting up', () => {
+    const t = new EditTracker();
+    t.bump();
+    t.recordUserEdit('/a');
+    t.resetEdits();
+    expect(t.revision).toBe(2);
+    expect(t.editedPaths()).toEqual([]);
+  });
+
+  it('clearEdits drops edits overlapping paths an agent wrote', () => {
+    const t = new EditTracker();
+    t.recordUserEdit('/project/owner');
+    t.recordUserEdit('/budget');
+    t.clearEdits(['/project']);
+    expect(t.editedPaths()).toEqual(['/budget']);
+  });
+
+  it('a baseRevision from the future is treated as stale', () => {
+    const t = new EditTracker();
+    t.bump();
+    t.recordUserEdit('/project/owner');
+    expect(findConflict(dataUpdate('/project/owner', 99), t)).toEqual(['/project/owner']);
+  });
+
+  it('pathsWritten lists data the message writes', async () => {
+    const { pathsWritten } = await import('../src/conflicts.js');
+    expect(pathsWritten(dataUpdate('/a/b'))).toEqual(['/a/b']);
+    expect(pathsWritten({ version: '1.0', createSurface: { surfaceId: 's', dataModel: { a: 1 } } })).toEqual(['/']);
+    expect(pathsWritten({ version: '1.0', updateComponents: { surfaceId: 's', components: [] } })).toEqual([]);
+  });
+});

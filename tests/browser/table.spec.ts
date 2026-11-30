@@ -43,3 +43,13 @@ test('empty rows show empty state', async ({ page }) => {
   await openFixture(page, 'table-empty');
   await expect(page.locator('sterling-table [part="empty"]')).toHaveText('No overdue tasks');
 });
+
+test('rows without ids are keyed by their original index, even after sorting', async ({ page }) => {
+  await openFixture(page, 'table-noid');
+  const days = page.locator('sterling-table th', { hasText: 'Days' });
+  await days.click();
+  await days.click(); // descending: B (index 1) first
+  await expect(rows(page).first()).toContainText('B');
+  await rows(page).first().click();
+  await expect(page.locator('#action-log')).toContainText('"row":"1"');
+});

@@ -1,16 +1,80 @@
 [
-  { "version": "1.0", "createSurface": { "surfaceId": "main", "catalogId": "https://silverstacksoft.github.io/Sterling-UI/catalogs/sterling/v1.json" } },
-  { "version": "1.0", "updateDataModel": { "surfaceId": "main", "path": "/project", "value": { "owner": "Jordan Lee", "budget": "1800" } } },
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "main",
+      "catalogId": "https://silverstacksoft.github.io/Sterling-UI/catalogs/sterling/v1.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateDataModel": {
+      "surfaceId": "main",
+      "path": "/project",
+      "value": {
+        "owner": "Jordan Lee",
+        "budget": 1800
+      }
+    }
+  },
   {
     "version": "1.0",
     "updateComponents": {
       "surfaceId": "main",
       "components": [
-        { "id": "root", "component": "Column", "children": ["owner", "budget", "echo"] },
-        { "id": "owner", "component": "InlineEdit", "label": "Owner", "value": { "@path": "/project/owner" },
-          "action": { "event": { "name": "owner_changed", "context": { "owner": { "@path": "/project/owner" } } } } },
-        { "id": "budget", "component": "InlineEdit", "label": "Budget (Rk)", "value": { "@path": "/project/budget" }, "inputType": "number" },
-        { "id": "echo", "component": "Text", "text": { "@path": "/project/owner" } }
+        {
+          "id": "root",
+          "component": "Column",
+          "children": [
+            "owner",
+            "budget",
+            "echo"
+          ]
+        },
+        {
+          "id": "owner",
+          "component": "InlineEdit",
+          "label": "Owner",
+          "value": {
+            "@path": "/project/owner"
+          },
+          "action": {
+            "event": {
+              "name": "owner_changed",
+              "context": {
+                "owner": {
+                  "@path": "/project/owner"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "budget",
+          "component": "InlineEdit",
+          "label": "Budget (Rk)",
+          "value": {
+            "@path": "/project/budget"
+          },
+          "inputType": "number",
+          "action": {
+            "event": {
+              "name": "budget_changed",
+              "context": {
+                "budget": {
+                  "@path": "/project/budget"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "echo",
+          "component": "Text",
+          "text": {
+            "@path": "/project/owner"
+          }
+        }
       ]
     }
   }

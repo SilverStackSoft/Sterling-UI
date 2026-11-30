@@ -43,3 +43,12 @@ test('number input type', async ({ page }) => {
   await budget.locator('[part="display"]').click();
   await expect(budget.locator('[part="input"]')).toHaveAttribute('type', 'number');
 });
+
+test('number input writes a number', async ({ page }) => {
+  await openFixture(page, 'inline-edit');
+  const budget = page.locator('sterling-inline-edit').filter({ hasText: 'Budget' });
+  await budget.locator('[part="display"]').click();
+  await budget.locator('[part="input"]').fill('1900');
+  await budget.locator('[part="input"]').press('Enter');
+  await expect(page.locator('#action-log')).toContainText('"budget":1900');
+});

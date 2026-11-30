@@ -46,7 +46,8 @@ export class SterlingInlineEditElement extends SterlingElement<typeof InlineEdit
     if (this.cancelled) return;
     const p = this.controller?.props;
     if (!p || input.value === str(p.value)) return;
-    p.setValue?.(input.value);
+    const n = Number(input.value);
+    p.setValue?.(p.inputType === 'number' && input.value.trim() !== '' && Number.isFinite(n) ? n : input.value);
     void p.action?.();
   }
 
