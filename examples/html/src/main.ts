@@ -33,6 +33,9 @@ async function load(): Promise<void> {
   surface.addEventListener('sterling-action', (e) => {
     actionLog.textContent += JSON.stringify((e as CustomEvent).detail) + '\n';
   });
+  surface.addEventListener('sterling-conflict', (e) => {
+    actionLog.textContent += JSON.stringify({ conflict: (e as CustomEvent).detail }) + '\n';
+  });
   host.appendChild(surface);
   surface.processMessages(messages);
   renderLint(messages);

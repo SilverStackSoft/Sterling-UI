@@ -1,0 +1,16 @@
+[
+  { "version": "1.0", "createSurface": { "surfaceId": "main", "catalogId": "https://silverstacksoft.github.io/Sterling-UI/catalogs/sterling/v1.json" } },
+  { "version": "1.0", "updateDataModel": { "surfaceId": "main", "path": "/project", "value": { "owner": "Jordan Lee", "budget": "R 1.8m" } } },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "main",
+      "components": [
+        { "id": "root", "component": "Column", "children": ["budget", "owner", "save"] },
+        { "id": "budget", "component": "Stat", "label": "Budget", "value": { "@path": "/project/budget" } },
+        { "id": "owner", "component": "InlineEdit", "label": "Owner", "value": { "@path": "/project/owner" } },
+        { "id": "save", "component": "ActionBar", "actions": [ { "label": "Save", "action": { "event": { "name": "save" } }, "variant": "primary" } ] }
+      ]
+    }
+  }
+]

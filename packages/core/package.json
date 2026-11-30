@@ -31,8 +31,14 @@
     "@a2ui/lit": "^0.16.0",
     "@a2ui/markdown-it": "^0.2.3",
     "@a2ui/web_core": "^0.16.1",
+    "@sterling-ui/catalog": "*",
     "lit": "^3.3.3",
-    "zod": "^3.25.76",
-    "@sterling-ui/catalog": "*"
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "vitest": "^4.0.15"
+  },
+  "scripts": {
+    "test:unit": "vitest run"
   }
 }

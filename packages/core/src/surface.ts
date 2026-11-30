@@ -3,6 +3,7 @@ import { MessageProcessor } from '@a2ui/web_core';
 import '@a2ui/lit';
 import { createSterlingCatalog } from './catalog.js';
 import { tokens, a2uiBridge } from './theme/tokens.js';
+import { EditTracker, findConflict, baseRevisionOf, stripSterlingMetadata } from './conflicts.js';
 
 type Message = Record<string, any>;
 
@@ -12,9 +13,25 @@ export interface SterlingErrorDetail {
   message: string;
 }
 
+export interface SterlingConflictDetail {
+  surfaceId: string;
+  /** Revision the agent based its update on. */
+  baseRevision: number;
+  /** Current surface revision. */
+  revision: number;
+  /** User-edited paths the update would have overwritten. */
+  paths: string[];
+  /** Current values of those paths (what the user sees). */
+  current: Record<string, unknown>;
+  /** The rejected agent message. */
+  message: Message;
+}
+
 /**
  * Renders A2UI v1.0 messages with the Sterling catalog.
- * Events: `sterling-action` (detail: outbound A2UI message), `sterling-error`.
+ * Events: `sterling-action` (outbound A2UI message, stamped with
+ * `metadata.extensions.sterling = { revision, edits }`), `sterling-error`, and
+ * `sterling-conflict` when a stale agent update would overwrite a user edit.
  */
 export class SterlingSurface extends LitElement {
   static properties = {
@@ -47,6 +64,15 @@ export class SterlingSurface extends LitElement {
   /** True when surfaceId was picked from the first createSurface rather than set by the host. */
   private autoSurfaceId = false;
   private lastMessages: Message[] = [];
+  private tracker = new EditTracker();
+  /** True while agent messages are being applied, so their data writes are not user edits. */
+  private applyingAgent = false;
+  private dataModel?: { get(path: string): unknown };
+
+  /** Bumps on every applied agent message and every user edit. Agents echo it as `baseRevision`. */
+  get revision(): number {
+    return this.tracker.revision;
+  }
 
   get messages(): Message[] {
     return this.lastMessages;
@@ -61,21 +87,82 @@ export class SterlingSurface extends LitElement {
       this.autoSurfaceId = false;
     }
     this.processor = this.createProcessor();
+    this.tracker = new EditTracker();
     this._surface = undefined;
     this.processMessages(messages);
   }
 
-  processMessages(messages: Message[]): void {
+  /**
+   * Apply agent messages. Pass `baseRevision` (the `revision` the agent last saw) to opt
+   * into conflict checks; it may also ride in a body's `metadata.extensions.sterling`.
+   */
+  processMessages(messages: Message[], options: { baseRevision?: number } = {}): void {
     if (!this.isConnected) {
-      this.pending.push(...messages);
+      this.pending.push(...messages.map((m) => this.withBase(m, options.baseRevision)));
       return;
     }
-    const safe = messages.map((m) => this.replaceInvalidComponents(m));
-    try {
-      this.processor.processMessages(safe as never);
-    } catch (err) {
-      this.emitError({ surfaceId: this.surfaceId ?? '', message: String((err as Error)?.message ?? err) });
+    for (const message of messages) {
+      const base = options.baseRevision ?? baseRevisionOf(message);
+      const conflict = findConflict(message, this.tracker, base);
+      if (conflict.length) {
+        this.emitConflict(message, conflict, base ?? 0);
+        continue;
+      }
+      this.applyingAgent = true;
+      try {
+        const clean = stripSterlingMetadata(message);
+        this.processor.processMessages([this.replaceInvalidComponents(clean)] as never);
+      } catch (err) {
+        this.emitError({ surfaceId: this.surfaceId ?? '', message: String((err as Error)?.message ?? err) });
+      } finally {
+        this.applyingAgent = false;
+      }
+      this.tracker.bump();
     }
+  }
+
+  /** Carry an options-level baseRevision into a queued message's Sterling metadata. */
+  private withBase(message: Message, baseRevision?: number): Message {
+    if (baseRevision === undefined) return message;
+    const key = ['updateDataModel', 'updateComponents', 'createSurface'].find((k) => message[k]);
+    if (!key) return message;
+    const body = message[key];
+    const metadata = body.metadata ?? {};
+    const extensions = { ...(metadata.extensions ?? {}), sterling: { baseRevision } };
+    return { ...message, [key]: { ...body, metadata: { ...metadata, extensions } } };
+  }
+
+  private emitConflict(message: Message, paths: string[], baseRevision: number): void {
+    const detail: SterlingConflictDetail = {
+      surfaceId: (message.updateDataModel ?? message.updateComponents ?? message.createSurface)?.surfaceId ?? '',
+      baseRevision,
+      revision: this.tracker.revision,
+      paths,
+      current: Object.fromEntries(paths.map((p) => [p, this.dataModel?.get(p)])),
+      message,
+    };
+    queueMicrotask(() =>
+      this.dispatchEvent(new CustomEvent('sterling-conflict', { detail, bubbles: true, composed: true })),
+    );
+  }
+
+  /** Stamp outbound actions with the revision and the user's edited values. */
+  private stamp(message: Message): Message {
+    if (!message?.action) return message;
+    const edits = Object.fromEntries(this.tracker.editedPaths().map((p) => [p, this.dataModel?.get(p)]));
+    const metadata = message.action.metadata ?? {};
+    const extensions = { ...(metadata.extensions ?? {}), sterling: { revision: this.tracker.revision, edits } };
+    return { ...message, action: { ...message.action, metadata: { ...metadata, extensions } } };
+  }
+
+  /** Record writes that do not come from agent messages as user edits. */
+  private trackUserEdits(dataModel: { set(path: string, ...rest: unknown[]): unknown; get(path: string): unknown }) {
+    this.dataModel = dataModel;
+    const original = dataModel.set.bind(dataModel);
+    dataModel.set = (path: string, ...rest: unknown[]) => {
+      if (!this.applyingAgent) this.tracker.recordUserEdit(path);
+      return original(path, ...rest);
+    };
   }
 
   connectedCallback(): void {
@@ -91,17 +178,24 @@ export class SterlingSurface extends LitElement {
     const processor = new MessageProcessor([this.catalog] as never, undefined, {
       outboundListener: (message: unknown) => {
         this.dispatchEvent(
-          new CustomEvent('sterling-action', { detail: message, bubbles: true, composed: true }),
+          new CustomEvent('sterling-action', {
+            detail: this.stamp(message as Message),
+            bubbles: true,
+            composed: true,
+          }),
         );
       },
       unifiedOutbound: true,
     } as never);
-    processor.onSurfaceCreated((s: { id: string }) => {
+    processor.onSurfaceCreated((s: { id: string; dataModel: any }) => {
       if (!this.surfaceId) {
         this.surfaceId = s.id;
         this.autoSurfaceId = true;
       }
-      if (s.id === this.surfaceId) this._surface = s;
+      if (s.id === this.surfaceId) {
+        this._surface = s;
+        this.trackUserEdits(s.dataModel);
+      }
     });
     processor.onSurfaceDeleted((id: string) => {
       if (id !== this.surfaceId) return;
