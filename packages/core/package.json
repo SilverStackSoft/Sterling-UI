@@ -28,9 +28,9 @@
     "src"
   ],
   "dependencies": {
-    "@a2ui/lit": "^0.16.0",
+    "@a2ui/lit": "^0.17.0",
     "@a2ui/markdown-it": "^0.2.3",
-    "@a2ui/web_core": "^0.16.1",
+    "@a2ui/web_core": "^0.17.0",
     "@sterling-ui/catalog": "*",
     "lit": "^3.3.3",
     "zod": "^3.25.76"
